@@ -18,9 +18,9 @@ RUN uv sync --frozen --no-dev
 
 COPY app ./app
 
-# /data/uploads is a volume shared by the API and the worker.
+# /data/uploads and /data/ocr_cache are volumes shared by the API and the worker.
 RUN useradd --create-home --uid 1000 appuser \
-    && mkdir -p /data/uploads \
+    && mkdir -p /data/uploads /data/ocr_cache \
     && chown -R appuser:appuser /app /data
 USER appuser
 

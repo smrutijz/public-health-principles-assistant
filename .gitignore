@@ -9,3 +9,4 @@ outputs/raw_ocr_cache.json
 
 # local sample/test data
 data/
+outputs/ocr_cache/

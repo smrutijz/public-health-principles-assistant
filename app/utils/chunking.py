@@ -65,7 +65,10 @@ def chunk_paragraphs(paragraphs: list[Paragraph]) -> list[Chunk]:
         nonlocal buf, buf_tokens, pages
         if not buf:
             return
-        prefix = f"{_slug(ctx[0])}_{_slug(ctx[1])}"
+        if ctx == (None, None):   # no heading known -> use the page so the id stays meaningful
+            prefix = f"p{min(pages)}" if pages else "x"
+        else:
+            prefix = f"{_slug(ctx[0])}_{_slug(ctx[1])}"
         n = counters.get(prefix, 0) + 1   # keyed by slug so truncated names can't collide
         counters[prefix] = n
         chunks.append(Chunk(

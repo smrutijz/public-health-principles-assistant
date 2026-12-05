@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.celery_app import celery_main
+from app.core.cancel import request_cancel
 
 router = APIRouter(tags=["async-job"])
 logger = logging.getLogger("task-status-api-v1")
@@ -20,6 +21,8 @@ async def get_task_status(task_id: str):
             raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
         return {"status": "pending"}
     if state == "SUCCESS":
+        if isinstance(result.result, dict) and result.result.get("status") == "cancelled":
+            return {"status": "cancelled"}
         return {"status": "success", "result": result.result}
     if state == "FAILURE":
         return {"status": "failure", "error": str(result.info)}
@@ -30,5 +33,6 @@ async def get_task_status(task_id: str):
 
 @router.post("/cancel/{task_id}")
 async def cancel_task(task_id: str):
-    celery_main.control.revoke(task_id, terminate=True, signal="SIGTERM")
+    # Cooperative: the worker notices the flag between OCR batches and stops cleanly.
+    request_cancel(task_id)
     return {"success": True, "message": f"Cancellation requested for task {task_id}."}

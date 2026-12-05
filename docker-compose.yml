@@ -5,8 +5,10 @@ x-app-env: &app-env
     REDIS_BROKER: redis://redis:6379/0
     REDIS_BACKEND: redis://redis:6379/1
     UPLOAD_DIR: /data/uploads
+    OCR_CACHE_DIR: /data/ocr_cache
   volumes:
     - uploads:/data/uploads
+    - ocr_cache:/data/ocr_cache
 
 services:
   redis:
@@ -49,3 +51,4 @@ services:
 volumes:
   redis_data:
   uploads:
+  ocr_cache:
