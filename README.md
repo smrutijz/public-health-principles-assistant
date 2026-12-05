@@ -21,21 +21,22 @@ API (each has sync + async/Celery): `POST /api/v1/ingest-sync|ingest`, `POST /ap
 `POST /api/v1/query-stream` (SSE: live `tool_call`/`tool_result` steps, then the final `result`),
 `DELETE /api/v1/documents-sync|documents`, `GET /api/v1/status/{id}`, `POST /api/v1/cancel/{id}`.
 
-## Deploy (Azure App Service, Linux custom container + sidecars)
+## Deploy (Azure App Service, Linux custom container + Redis sidecar)
 - **Image:** `.github/workflows/docker-publish.yml` builds the Dockerfile on every push to `main` and pushes
   `smrutijz/public-health-principles-assistant:latest` (and `:<short-sha>`) to Docker Hub. One-time setup: add the repo
-  secret `DOCKERHUB_TOKEN` (Docker Hub access token, Read & Write). The one image runs the API and the worker.
+  secret `DOCKERHUB_TOKEN` (Docker Hub access token, Read & Write). One image runs the API and the Celery worker together (`start.sh`).
 - **Main container:** that image, app setting `WEBSITES_PORT=8000` (App Service only routes external traffic to the main
   container). Add all `.env` values as app settings, plus `REDIS_BROKER=redis://localhost:6379/0` and
   `REDIS_BACKEND=redis://localhost:6379/1`.
-- **Sidecars** (share `localhost` with the main container): `redis:7-alpine` (port 6379) - this replaces a separate Redis
-  service - and, only if you use the async `/query`, a second container from the same image with startup command
-  `celery -A app.celery_app worker -l info --concurrency=2`. Without the worker, `/query` tasks are never consumed
-  (`/query-sync` and `/query-stream` don't need Redis or the worker).
+- **One app container + one Redis sidecar.** The production `Dockerfile` runs `start.sh`: the Celery worker (background)
+  and uvicorn (foreground) in the SAME container, so leave the main container's startup command EMPTY. The only sidecar is
+  `redis:7` on port 6379 (shares `localhost`). If either process dies, the container exits and App Service restarts it.
+  Because API and worker share one filesystem, async ingest uploads work too.
+- **Local dev:** `docker-compose.yml` builds `Dockerfile.dev` (API only, same code as the old Dockerfile) and runs the
+  worker and Redis as separate compose services. Production image = `Dockerfile`; dev image = `Dockerfile.dev`.
 - **Caveats:** (1) sidecar/custom-container support on the *Free (F1)* tier is unconfirmed - Microsoft's docs name no tier;
-  if portal creation refuses it, Basic (B1) is the usual minimum. (2) Ingest (`/ingest*`) uploads a file that the API
-  container saves and the worker must read; sidecars don't share a disk, so ingest from your laptop/compose instead - the
-  deployed app only needs the already-ingested Postgres data. (3) Redis in a sidecar is ephemeral: task results vanish on restart.
+  if portal creation refuses it, Basic (B1) is the usual minimum. (2) Redis in a sidecar is ephemeral: task results vanish
+  on restart. (3) Uploads/OCR cache in the container are lost on restart (OCR cache is in Blob when `AZURE_STORAGE_*` is set).
 
 ## Response shapes (`kind`) - read this before building a client
 Every endpoint (`/query-sync` returns it directly, `/query` returns it under `result` in `/status/{id}`, `/query-stream`

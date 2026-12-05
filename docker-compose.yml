@@ -23,7 +23,9 @@ services:
       retries: 5
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     restart: unless-stopped
     <<: *app-env
     ports:
@@ -39,7 +41,9 @@ services:
       start_period: 10s
 
   worker:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     restart: unless-stopped
     # Low concurrency: each ingest is a long OCR + embedding job.
     command: ["celery", "-A", "app.celery_app", "worker", "-l", "info", "--concurrency=2"]

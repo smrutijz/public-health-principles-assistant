@@ -38,3 +38,4 @@ grounding judge, skills/memory files, test scripts, README.
 - Added `dev_skills/improve-agent/` (offline skill for a coding agent) + golden examples + eval script for the improve-from-feedback loop.
 - A pure-feedback chat turn ("thanks, but too long") was answered with a book search instead of an acknowledgement (prompt-only rule failed) -> small turn classifier + `submit_answer` rejects the wrong `kind`; response shapes documented in README/CLAUDE.md.
 - Heredoc edits again turned `\n` inside f-strings into real newlines and crashed the container (caught by logs after a health-wait hang) -> use the editor tool for string edits; wait loops now have a timeout.
+- Deploy: moved worker into the app container (`start.sh` runs Celery + uvicorn; Redis stays a sidecar); `Dockerfile.dev` keeps the API-only image for docker compose. Verified locally with the prod image + Redis sharing a network namespace (same localhost topology as App Service sidecars).
