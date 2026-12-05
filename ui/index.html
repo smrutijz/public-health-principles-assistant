@@ -7,9 +7,20 @@
 <style>
   :root { --bg:#faf9f5; --ink:#29261b; --mute:#83827d; --line:#e6e3d8; --user:#f0eee6; --accent:#c96442; --warn:#b54708; --warnbg:#fdf0c9; }
   * { box-sizing:border-box; }
-  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink);
+  body { margin:0; height:100vh; display:flex; flex-direction:row; background:var(--bg); color:var(--ink);
          font:16px/1.65 ui-serif,Georgia,"Times New Roman",serif; }
   .sans { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { flex:1; min-width:0; height:100vh; display:flex; flex-direction:column; }
+  aside { width:250px; flex:none; background:#f3f1e8; border-right:1px solid var(--line); padding:20px 18px; display:flex; flex-direction:column; gap:14px;
+          font:13.5px/1.5 system-ui,sans-serif; overflow-y:auto; }
+  aside h3 { margin:0; font:600 16px ui-serif,Georgia,serif; }
+  aside .role { color:var(--mute); margin-top:-8px; }
+  aside h4 { margin:0 0 4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+  aside a { display:block; color:var(--ink); text-decoration:none; padding:2px 0; word-break:break-all; }
+  aside a:hover { color:var(--accent); text-decoration:underline; }
+  aside .grow { flex:1; }
+  aside .qr { display:block; width:100%; aspect-ratio:349/530; object-fit:cover; object-position:top; border-radius:10px; }
+  @media (max-width:820px) { aside { display:none; } }
   header { display:flex; align-items:center; gap:10px; padding:10px 18px; font:13px system-ui,sans-serif; color:var(--mute); }
   header .title { font:600 15px ui-serif,Georgia,serif; color:var(--ink); flex:1; }
   header code { background:var(--user); padding:2px 8px; border-radius:6px; color:var(--ink); }
@@ -33,7 +44,11 @@
   .chip:hover { border-color:var(--accent); }
   .unsup { background:var(--warnbg); border-bottom:2px dotted var(--warn); }
   .note { color:var(--warn); font:13.5px system-ui,sans-serif; margin-top:8px; }
-  .ev { margin-top:8px; padding:8px 12px; background:#fff; border-left:3px solid var(--accent); font:13.5px/1.55 system-ui,sans-serif; white-space:pre-wrap; border-radius:0 8px 8px 0; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .ev .x { float:right; margin:-2px 0 0 8px; padding:0 8px; }
+  .ev .hd { font-weight:600; margin-bottom:6px; }
+  .ev .tx { max-height:240px; overflow-y:auto; white-space:pre-wrap; }
+  .ev { margin-top:8px; padding:8px 12px; background:#fff; border-left:3px solid var(--accent); font:13.5px/1.55 system-ui,sans-serif; border-radius:0 8px 8px 0; }
   .acts { margin-top:8px; display:flex; gap:4px; align-items:center; font:12.5px system-ui,sans-serif; color:var(--mute); }
   .acts button { border-color:transparent; background:none; color:var(--mute); padding:2px 8px; }
   .acts button:hover { background:var(--user); color:var(--ink); }
@@ -50,6 +65,22 @@
 </style>
 </head>
 <body>
+<aside>
+  <div><h3>Smruti (Sam) Satpathy</h3></div>
+  <div class="role">Builder of this assistant</div>
+  <div><h4>Contact</h4><a href="mailto:smrutijz@hotmail.com">smrutijz@hotmail.com</a></div>
+  <div><h4>Source</h4><a href="https://github.com/smrutijz/public-health-principles-assistant" target="_blank" rel="noopener">GitHub: public-health-principles-assistant</a></div>
+  <div><h4>Docker images</h4>
+    <a href="https://hub.docker.com/r/smrutijz/public-health-principles-assistant" target="_blank" rel="noopener">API: smrutijz/public-health-principles-assistant</a>
+    <a href="https://hub.docker.com/r/smrutijz/public-health-principles-assistant-ui" target="_blank" rel="noopener">UI: smrutijz/public-health-principles-assistant-ui</a></div>
+  <div><h4>More details: Telegram bot</h4>
+    <a href="https://t.me/smrutirbot" target="_blank" rel="noopener" title="Open @SMRUTIRBOT on Telegram">
+      <img class="qr" src="telegram-qr.png" alt="QR code for the Telegram bot @SMRUTIRBOT"></a>
+    <a href="https://t.me/smrutirbot" target="_blank" rel="noopener">t.me/smrutirbot</a></div>
+  <div class="grow"></div>
+  <div style="color:var(--mute);font-size:12px">Answers come only from <i>Principles of Public Health</i>.</div>
+</aside>
+<main>
 <header>
   <span class="title">Public Health Principles Assistant</span>
   <label class="tg" title="On: live steps via /query-stream. Off: one response via /query-sync.">
@@ -72,6 +103,7 @@
   </form>
   <div class="foot">Answers come only from the book. Amber text = not clearly supported by the cited pages.</div>
 </div>
+</main>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -83,11 +115,11 @@ let threadId = newId(); sid.value = threadId;
 let last = null;                      // last question asked, for Regenerate / Edit
 
 sid.onchange = async () => {
-  threadId = sid.value.trim() || newId(); sid.value = threadId; clear("Loading session…");
+  threadId = sid.value.trim() || newId(); sid.value = threadId; clear();
   try {
     const res = await fetch("/api/v1/thread/" + encodeURIComponent(threadId));
     const turnsList = res.ok ? (await res.json()).turns : [];
-    if (!turnsList.length) return clear("New session. Ask a question about the book.");
+    if (!turnsList.length) return clear();
     turns.innerHTML = "";
     turnsList.forEach((t) => {
       const u = el("div", "turn user"); u.append(el("div", "bubble", t.question)); turns.append(u);
@@ -96,14 +128,13 @@ sid.onchange = async () => {
       renderAnswer(body, { ...t, evidence: [] }); last = t.question;
     });
     scroll();
-  } catch (e) { clear("Could not load that session."); }
+  } catch (e) { clear(); }
 };
 $("new").onclick = () => { threadId = newId(); sid.value = threadId; clear(); };
 $("copy").onclick = () => navigator.clipboard.writeText(threadId);
 
-function clear(msg) {
-  turns.innerHTML = '<div class="hint"><h2>' + (msg ? "" : "New chat") + '</h2><p></p></div>';
-  turns.querySelector("p").textContent = msg || "Ask a question about the book.";
+function clear() {      // always the same welcome screen; only the session id changes
+  turns.innerHTML = '<div class="hint"><h2>Ask about the book</h2><p>Principles of Public Health &middot; answers are grounded in cited pages</p></div>';
   last = null; q.focus();
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -130,10 +161,17 @@ function renderAnswer(body, r) {
       const ev = (r.evidence || []).find((e) => e.chunk_id === c.chunk_id);
       const chip = el("span", "chip", "p." + c.page); chip.title = c.chunk_id;
       chip.onclick = () => {
-        const open = body.querySelector('.ev[data-id="' + c.chunk_id + '"]');
-        if (open) return open.remove();
-        const box = el("div", "ev", ev ? ev.chapter + " - p." + c.page + "\n\n" + ev.text : c.chunk_id);
-        box.dataset.id = c.chunk_id; body.append(box);
+        const open = body.querySelector(".ev");
+        const same = open && open.dataset.id === c.chunk_id;
+        if (open) open.remove();
+        meta.querySelectorAll(".chip").forEach((x) => x.classList.remove("on"));
+        if (same) return;                                   // clicking the same page again closes it
+        chip.classList.add("on");
+        const box = el("div", "ev"); box.dataset.id = c.chunk_id;
+        const x = el("button", "x", "✕ Close"); x.type = "button";
+        x.onclick = () => { box.remove(); chip.classList.remove("on"); };
+        box.append(x, el("div", "hd", ev ? ev.chapter + " - p." + c.page : c.chunk_id), el("div", "tx", ev ? ev.text : ""));
+        (body.querySelector(".note") || meta).after(box);
       };
       meta.append(chip);
     });

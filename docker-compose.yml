@@ -61,6 +61,7 @@ services:
       API_BASE: http://api:8000       # the nginx in this container proxies /api/ here
     volumes:
       - ./ui/index.html:/usr/share/nginx/html/index.html:ro      # edit + refresh, no rebuild
+      - ./ui/telegram-qr.png:/usr/share/nginx/html/telegram-qr.png:ro
     ports:
       - "8080:80"
     depends_on:
