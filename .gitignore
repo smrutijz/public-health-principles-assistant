@@ -10,3 +10,7 @@ outputs/raw_ocr_cache.json
 # local sample/test data
 data/
 outputs/ocr_cache/
+
+# Claude Code local files
+CLAUDE.md
+.claude/

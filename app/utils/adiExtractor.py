@@ -45,7 +45,11 @@ NOISE_ROLES = {"pageHeader", "pageFooter", "pageNumber"}
 # Book-specific cleanups (Project Gutenberg editions): "[Pg 12]" / "[vi]" page
 # markers, and the printed Contents page (a list of titles, not content).
 _PAGE_MARK = re.compile(r"\[\s*(?:pg|page)\.?\s*\w+\s*\]|\[[ivxlcdm]+\]", re.I)
-_CONTENTS_HEADING = re.compile(r"^\s*(table of\s+)?contents\s*$", re.I)
+_CONTENTS_HEADING = re.compile(r"^\s*(table of\s+)?contents\b", re.I)
+_INDEX_HEADING = re.compile(r"^\s*index\s*$", re.I)            # back-of-book index
+# Headings that open a new chapter even when ADI tags them sectionHeading.
+_CHAPTER_START = re.compile(r"^\s*(chapter|appendix)\b", re.I)
+_BARE_CHAPTER = re.compile(r"^\s*chapter[\s_]+[ivxlc\d]+\.?\s*$", re.I)   # number only, title follows
 
 # Global page/call counter -- Free (F0) tier has a 500-pages/month ceiling.
 _adi_lock = threading.Lock()
@@ -128,6 +132,13 @@ def _build_paragraphs(records: list[dict], total_pages: int) -> list[Paragraph]:
         if r["role"] in ("title", "sectionHeading") and _CONTENTS_HEADING.match(r["text"])
     }
 
+    # Everything from the "INDEX" heading onward is a page-number list.
+    index_start = min(
+        (r["page"] for r in records
+         if r["role"] in ("title", "sectionHeading") and _INDEX_HEADING.match(r["text"])),
+        default=None,
+    )
+
     paragraphs: list[Paragraph] = []
     chapter: str | None = None
     section: str | None = None
@@ -136,11 +147,16 @@ def _build_paragraphs(records: list[dict], total_pages: int) -> list[Paragraph]:
         role, page = r["role"], r["page"]
         if role in NOISE_ROLES or page in contents_pages:
             continue
-        if role == "title":
-            chapter, section = r["text"], None
+        if index_start is not None and page is not None and page >= index_start:
             continue
-        if role == "sectionHeading":
-            section = r["text"]
+        if role in ("title", "sectionHeading"):
+            text = r["text"].replace("_", " ").strip()
+            if chapter and _BARE_CHAPTER.match(chapter) and section is None:
+                chapter = f"{chapter} {text}"          # "CHAPTER XI" + its title line
+            elif role == "title" or _CHAPTER_START.match(text):
+                chapter, section = text, None
+            else:
+                section = text
             continue
         text = _PAGE_MARK.sub("", r["text"]).strip()
         if text:
