@@ -1,0 +1,20 @@
+# Served by Dockerfile.ui. ${API_BASE} (e.g. https://my-api.azurewebsites.net) is substituted at container start.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / { try_files $uri /index.html; }
+
+    # Same-origin proxy to the API: no CORS needed, and SSE streams unbuffered.
+    location /api/ {
+        proxy_pass ${API_BASE};
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_ssl_server_name on;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+    }
+}

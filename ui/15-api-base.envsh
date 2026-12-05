@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sourced by the nginx entrypoint before the config template is rendered: validate + normalise API_BASE.
+if [ -z "${API_BASE:-}" ]; then
+    echo "ERROR: API_BASE is not set. Set it to the API's URL, e.g. https://my-api.azurewebsites.net" >&2
+    exit 1
+fi
+API_BASE="${API_BASE%/}"            # no trailing slash (it would change the proxied path)
+API_BASE="${API_BASE%/api/v1}"      # tolerate the full API prefix
+case "$API_BASE" in
+    http://*|https://*) ;;
+    *) echo "ERROR: API_BASE must start with http:// or https:// (got: $API_BASE)" >&2; exit 1 ;;
+esac
+export API_BASE
+echo "UI will proxy /api/ to $API_BASE"

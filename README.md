@@ -38,6 +38,14 @@ API (each has sync + async/Celery): `POST /api/v1/ingest-sync|ingest`, `POST /ap
   if portal creation refuses it, Basic (B1) is the usual minimum. (2) Redis in a sidecar is ephemeral: task results vanish
   on restart. (3) Uploads/OCR cache in the container are lost on restart (OCR cache is in Blob when `AZURE_STORAGE_*` is set).
 
+## Chat UI (`ui/`, `Dockerfile.ui`)
+Static page + nginx that proxies `/api/` to the API (same origin, no CORS). Built by `.github/workflows/docker-publish-ui.yml`
+to `smrutijz/public-health-principles-assistant-ui`. Deploy as its own Azure Web App with app settings `API_BASE=<api url>`
+(required; a trailing slash is tolerated) and `WEBSITES_PORT=80`. Features: stream on/off toggle, one session id per page load
+(refresh = new thread; paste an old id to resume - history is reloaded from `GET /api/v1/thread/{id}`), Regenerate
+(`regenerate: true`, not counted as implicit feedback), Edit, thumbs feedback, confidence, page citations, amber highlight on unsupported sentences.
+Local: `docker build -f Dockerfile.ui -t ph-ui . && docker run -p 8080:80 -e API_BASE=http://host.docker.internal:8000 ph-ui`.
+
 ## Response shapes (`kind`) - read this before building a client
 Every endpoint (`/query-sync` returns it directly, `/query` returns it under `result` in `/status/{id}`, `/query-stream`
 sends it as the final `{"type":"result","data":...}` event) returns one JSON object whose `kind` is one of two values.

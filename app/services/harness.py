@@ -94,7 +94,7 @@ def _step_events(chunk: dict) -> Generator[dict, None, None]:
 
 
 def run_answer_pipeline(question: str | None, thread_id: str | None = None,
-                        feedback: dict | None = None) -> Generator[dict, None, None]:
+                        feedback: dict | None = None, regenerate: bool = False) -> Generator[dict, None, None]:
     thread_id = thread_id or f"chat_{uuid.uuid4().hex[:12]}"
     message = build_user_message(question, feedback)
     try:
@@ -112,7 +112,8 @@ def run_answer_pipeline(question: str | None, thread_id: str | None = None,
             }
             question_ref.update(thread_id=thread_id, user_text=message)
             prev = _previous_questions(agent, config)
-            question_ref["can_learn"] = bool(prev) or bool(feedback)    # nothing to give feedback on in a fresh thread
+            # nothing to give feedback on in a fresh thread; a UI "Regenerate" click is not feedback
+            question_ref["can_learn"] = (bool(prev) or bool(feedback)) and not regenerate
             if feedback and not question:
                 turn = "feedback_only"
             elif prev and question:
@@ -124,7 +125,7 @@ def run_answer_pipeline(question: str | None, thread_id: str | None = None,
                 message = ("[SIGNAL: this message is ONLY feedback on your previous answer -- it asks nothing new. Do NOT "
                            "search the book. Call record_learning, then submit_answer(kind='feedback_ack') with a one-sentence "
                            "acknowledgement.]\n" + message)
-            sim = detect_repeat(prev, question)
+            sim = None if regenerate else detect_repeat(prev, question)
             if sim is not None:
                 message = (f"[SIGNAL: the user has asked this (or nearly the same) question earlier in this chat "
                            f"(similarity {sim}); the previous answer probably did not satisfy them -- record an implicit "
@@ -161,10 +162,11 @@ def run_answer_pipeline(question: str | None, thread_id: str | None = None,
         get_client().flush()
 
 
-def answer_question(question: str | None, thread_id: str | None = None, feedback: dict | None = None) -> dict:
+def answer_question(question: str | None, thread_id: str | None = None, feedback: dict | None = None,
+                    regenerate: bool = False) -> dict:
     """Answer one question (or process feedback). Same thread_id => follow-ups share conversation memory."""
     result = None
-    for event in run_answer_pipeline(question, thread_id, feedback):
+    for event in run_answer_pipeline(question, thread_id, feedback, regenerate):
         if event["type"] == "result":
             result = event["data"]
     return result
@@ -172,5 +174,40 @@ def answer_question(question: str | None, thread_id: str | None = None, feedback
 
 @celery_main.task
 def answer_question_task(question: str | None = None, thread_id: str | None = None,
-                         feedback: dict | None = None) -> dict:
-    return answer_question(question, thread_id, feedback)
+                         feedback: dict | None = None, regenerate: bool = False) -> dict:
+    return answer_question(question, thread_id, feedback, regenerate)
+
+
+def thread_history(thread_id: str) -> list[dict]:
+    """Past turns of a chat, read from the checkpoint: [{question, answer, kind, supporting_chunks}] (oldest first)."""
+    import json
+    with _get_checkpointer_cm() as cp:
+        agent = build_book_agent(llm=build_llm(), checkpointer=cp)[0]
+        msgs = agent.get_state({"configurable": {"thread_id": thread_id}}).values.get("messages", [])
+    pages: dict[str, int] = {}
+    turns: list[dict] = []
+    question, pending, n_q = None, None, 0
+    for m in msgs:
+        kind = m.__class__.__name__
+        if kind == "HumanMessage" and isinstance(m.content, str) and not m.content.startswith(_INTERNAL_PREFIXES[:2]):
+            lines = [ln for ln in m.content.splitlines() if not ln.startswith(("[SIGNAL", "[USER FEEDBACK"))]
+            question = "\n".join(lines).strip() or "(feedback)"
+            n_q += 1
+        elif kind == "AIMessage":
+            for tc in getattr(m, "tool_calls", None) or []:
+                if tc["name"] == "submit_answer":
+                    pending = tc["args"]
+        elif kind == "ToolMessage" and m.name == "search_book":
+            try:
+                pages.update({r["chunk_id"]: r["page"] for r in json.loads(m.content)})
+            except Exception:
+                pass
+        elif kind == "ToolMessage" and m.name == "submit_answer" and m.content == "ACCEPTED" and pending:
+            ids = [] if pending.get("kind") == "feedback_ack" else list(dict.fromkeys(pending.get("chunk_ids", [])))
+            if turns and turns[-1]["_q"] == n_q:      # the agent submitted twice for one question: keep the last
+                turns.pop()
+            turns.append({"_q": n_q, "question": question or "", "kind": pending.get("kind", "answer"),
+                          "answer": pending["answer"] if ids or pending.get("kind") == "feedback_ack"
+                          else "The book does not cover this question.",
+                          "supporting_chunks": [{"chunk_id": c, "page": pages.get(c)} for c in ids]})
+    return [{k: v for k, v in t.items() if k != "_q"} for t in turns]

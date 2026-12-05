@@ -1,0 +1,48 @@
+# Build the chat UI image (nginx + static page, Dockerfile.ui) and push it to Docker Hub.
+# Azure Web App pulls docker.io/smrutijz/public-health-principles-assistant-ui:latest
+# App settings there: API_BASE=https://<api-host> (no trailing slash), WEBSITES_PORT=80.
+# Uses the same repository secret as the API workflow: DOCKERHUB_TOKEN.
+name: docker-publish-ui
+
+on:
+  push:
+    branches: [main]
+    paths: [ui/**, Dockerfile.ui, .github/workflows/docker-publish-ui.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: smrutijz/public-health-principles-assistant-ui
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: smrutijz
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.ui
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=ui
+          cache-to: type=gha,mode=max,scope=ui

@@ -1,0 +1,8 @@
+# Chat UI image: static page + nginx proxy to the API (no CORS). Run with API_BASE=https://<your-api-host>
+#   docker build -f Dockerfile.ui -t ph-ui . && docker run -p 8080:80 -e API_BASE=http://host.docker.internal:8000 ph-ui
+# Azure Web App: app settings API_BASE=<api url> and WEBSITES_PORT=80. A trailing slash is tolerated; a missing value stops the container with a clear error.
+FROM nginx:alpine
+COPY ui/index.html /usr/share/nginx/html/index.html
+COPY ui/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY ui/15-api-base.envsh /docker-entrypoint.d/15-api-base.envsh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/15-api-base.envsh && chmod +x /docker-entrypoint.d/15-api-base.envsh

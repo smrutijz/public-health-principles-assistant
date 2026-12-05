@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Health Principles Assistant</title>
+<style>
+  :root { --bg:#faf9f5; --ink:#29261b; --mute:#83827d; --line:#e6e3d8; --user:#f0eee6; --accent:#c96442; --warn:#b54708; --warnbg:#fdf0c9; }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink);
+         font:16px/1.65 ui-serif,Georgia,"Times New Roman",serif; }
+  .sans { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 18px; font:13px system-ui,sans-serif; color:var(--mute); }
+  header .title { font:600 15px ui-serif,Georgia,serif; color:var(--ink); flex:1; }
+  header code { background:var(--user); padding:2px 8px; border-radius:6px; color:var(--ink); }
+  header input { font:12px ui-monospace,Consolas,monospace; width:190px; padding:3px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  label.tg { display:flex; align-items:center; gap:5px; cursor:pointer; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:3px 10px; color:var(--ink); }
+  button:hover { border-color:var(--accent); }
+  #log { flex:1; overflow-y:auto; }
+  .col { max-width:740px; margin:0 auto; padding:0 18px; }
+  .turn { margin:22px 0; }
+  .user { display:flex; justify-content:flex-end; }
+  .user .bubble { background:var(--user); border-radius:18px; padding:9px 16px; max-width:85%; white-space:pre-wrap; }
+  .bot { display:flex; gap:12px; }
+  .spark { color:var(--accent); font-size:20px; line-height:1.4; flex:none; }
+  .bot .body { flex:1; min-width:0; }
+  .steps { color:var(--mute); font:italic 14px system-ui,sans-serif; }
+  .meta { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font:12.5px system-ui,sans-serif; }
+  .badge { padding:1px 9px; border-radius:10px; font-weight:600; }
+  .hi { background:#d9f2e3; color:#05603a; } .mid { background:var(--warnbg); color:var(--warn); } .lo { background:#fde2df; color:#b42318; }
+  .chip { border:1px solid var(--line); border-radius:10px; padding:1px 9px; background:#fff; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .unsup { background:var(--warnbg); border-bottom:2px dotted var(--warn); }
+  .note { color:var(--warn); font:13.5px system-ui,sans-serif; margin-top:8px; }
+  .ev { margin-top:8px; padding:8px 12px; background:#fff; border-left:3px solid var(--accent); font:13.5px/1.55 system-ui,sans-serif; white-space:pre-wrap; border-radius:0 8px 8px 0; }
+  .acts { margin-top:8px; display:flex; gap:4px; align-items:center; font:12.5px system-ui,sans-serif; color:var(--mute); }
+  .acts button { border-color:transparent; background:none; color:var(--mute); padding:2px 8px; }
+  .acts button:hover { background:var(--user); color:var(--ink); }
+  .hint { text-align:center; margin:12vh 0 0; }
+  .hint h2 { font-weight:500; font-size:28px; margin:0 0 6px; } .hint p { color:var(--mute); margin:0; font-family:system-ui,sans-serif; }
+  .composer { padding:8px 18px 18px; }
+  .box { max-width:740px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:22px; padding:10px 12px 10px 18px;
+         display:flex; gap:10px; align-items:flex-end; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+  .box:focus-within { border-color:var(--accent); }
+  textarea { flex:1; border:0; outline:0; resize:none; font:inherit; max-height:180px; background:none; }
+  #send { background:var(--accent); color:#fff; border:0; border-radius:12px; width:36px; height:36px; font-size:18px; padding:0; }
+  #send:disabled { opacity:.4; cursor:wait; }
+  .foot { text-align:center; font:12px system-ui,sans-serif; color:var(--mute); margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title">Public Health Principles Assistant</span>
+  <label class="tg" title="On: live steps via /query-stream. Off: one response via /query-sync.">
+    <input type="checkbox" id="stream" checked> Stream
+  </label>
+  <span>Session</span>
+  <input id="sid" spellcheck="false" title="Session (thread) id. Paste an earlier id and press Enter to continue that conversation.">
+  <button type="button" id="copy" title="Copy session id">Copy</button>
+  <button type="button" id="new">New chat</button>
+</header>
+
+<div id="log"><div class="col" id="turns">
+  <div class="hint"><h2>Ask about the book</h2><p>Principles of Public Health &middot; answers are grounded in cited pages</p></div>
+</div></div>
+
+<div class="composer">
+  <form class="box" id="f">
+    <textarea id="q" rows="1" placeholder="Ask a question about the book…"></textarea>
+    <button type="submit" id="send" title="Send">&#8593;</button>
+  </form>
+  <div class="foot">Answers come only from the book. Amber text = not clearly supported by the cited pages.</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const turns = $("turns"), log = $("log"), q = $("q"), send = $("send"), sid = $("sid");
+
+// One session per page load: a refresh creates a NEW thread id. Paste an old id in the box to resume that thread.
+const newId = () => "chat_" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
+let threadId = newId(); sid.value = threadId;
+let last = null;                      // last question asked, for Regenerate / Edit
+
+sid.onchange = async () => {
+  threadId = sid.value.trim() || newId(); sid.value = threadId; clear("Loading session…");
+  try {
+    const res = await fetch("/api/v1/thread/" + encodeURIComponent(threadId));
+    const turnsList = res.ok ? (await res.json()).turns : [];
+    if (!turnsList.length) return clear("New session. Ask a question about the book.");
+    turns.innerHTML = "";
+    turnsList.forEach((t) => {
+      const u = el("div", "turn user"); u.append(el("div", "bubble", t.question)); turns.append(u);
+      const b = el("div", "turn bot"); b.append(el("div", "spark", "✳"));
+      const body = el("div", "body"); b.append(body); turns.append(b);
+      renderAnswer(body, { ...t, evidence: [] }); last = t.question;
+    });
+    scroll();
+  } catch (e) { clear("Could not load that session."); }
+};
+$("new").onclick = () => { threadId = newId(); sid.value = threadId; clear(); };
+$("copy").onclick = () => navigator.clipboard.writeText(threadId);
+
+function clear(msg) {
+  turns.innerHTML = '<div class="hint"><h2>' + (msg ? "" : "New chat") + '</h2><p></p></div>';
+  turns.querySelector("p").textContent = msg || "Ask a question about the book.";
+  last = null; q.focus();
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function scroll() { log.scrollTop = log.scrollHeight; }
+
+function confBadge(c) { return el("span", "badge " + (c >= 0.7 ? "hi" : c >= 0.4 ? "mid" : "lo"), "confidence " + Math.round(c * 100) + "%"); }
+
+function renderAnswer(body, r) {
+  body.innerHTML = "";
+  const text = el("div");
+  if (r.kind === "answer" && Array.isArray(r.sentences) && r.sentences.length) {
+    r.sentences.forEach((s, i) => {                       // uncertainty highlighting
+      const span = el("span", s.supported === false ? "unsup" : "", (i ? " " : "") + s.text);
+      if (s.supported === false) span.title = "Not clearly supported by the cited passages";
+      text.append(span);
+    });
+  } else text.textContent = r.answer;
+  body.append(text);
+
+  if (r.kind === "answer") {
+    const meta = el("div", "meta");
+    if (typeof r.confidence === "number") meta.append(confBadge(r.confidence));
+    (r.supporting_chunks || []).forEach((c) => {
+      const ev = (r.evidence || []).find((e) => e.chunk_id === c.chunk_id);
+      const chip = el("span", "chip", "p." + c.page); chip.title = c.chunk_id;
+      chip.onclick = () => {
+        const open = body.querySelector('.ev[data-id="' + c.chunk_id + '"]');
+        if (open) return open.remove();
+        const box = el("div", "ev", ev ? ev.chapter + " - p." + c.page + "\n\n" + ev.text : c.chunk_id);
+        box.dataset.id = c.chunk_id; body.append(box);
+      };
+      meta.append(chip);
+    });
+    body.append(meta);
+    if (r.uncertainty) body.append(el("div", "note", "⚠ " + r.uncertainty));
+  }
+
+  const acts = el("div", "acts");
+  const btn = (label, title, fn) => { const b = el("button", null, label); b.type = "button"; b.title = title; b.onclick = fn; acts.append(b); return b; };
+  const done = (m) => { acts.innerHTML = ""; acts.textContent = m; };
+  btn("👍", "Helpful", () => rate("up", ""));
+  btn("👎", "Not helpful", () => rate("down", prompt("What was wrong? (optional)") || ""));
+  btn("↻ Regenerate", "Ask the same question again in this session", () => last && ask(last, true));
+  btn("✎ Edit", "Put your last question back in the box to modify it", () => { if (last) { q.value = last; grow(); q.focus(); } });
+  body.append(acts);
+  async function rate(rating, comment) {
+    done("Thanks - feedback sent.");
+    try { await post({ feedback: { rating, comment }, thread_id: threadId }); } catch (e) { done("Could not send feedback."); }
+  }
+}
+
+async function post(body) {
+  const res = await fetch("/api/v1/query-sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function ask(text, regenerate = false) {
+  if (turns.querySelector(".hint")) turns.innerHTML = "";
+  last = text;
+  const u = el("div", "turn user"); u.append(el("div", "bubble", text)); turns.append(u);
+  const t = el("div", "turn bot"); t.append(el("div", "spark", "✳"));
+  const body = el("div", "body"), steps = el("div", "steps", "Thinking…"); body.append(steps); t.append(body); turns.append(t);
+  scroll(); send.disabled = true;
+  try {
+    if ($("stream").checked) {
+      const res = await fetch("/api/v1/query-stream", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text, thread_id: threadId, regenerate }) });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", fin = false, got = false;
+      while (!fin) {
+        const { value, done } = await reader.read(); fin = done;
+        buf += dec.decode(value || new Uint8Array(), { stream: !done });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const raw = buf.slice(0, i); buf = buf.slice(i + 2);
+          const line = raw.split("\n").find((l) => l.startsWith("data: ")); if (!line) continue;
+          const ev = JSON.parse(line.slice(6));
+          if (ev.type === "tool_call") steps.textContent = ev.name === "search_book" ? "Searching the book: " + (ev.args.query || "") + "…"
+            : ev.name === "submit_answer" ? "Writing the answer…" : "Working (" + ev.name + ")…";
+          else if (ev.type === "result") { got = true; renderAnswer(body, ev.data); }
+          else if (ev.type === "error") throw new Error(ev.error || "error");
+        }
+      }
+      if (!got) throw new Error("no answer received");
+    } else {
+      renderAnswer(body, await post({ question: text, thread_id: threadId, regenerate }));
+    }
+  } catch (e) {
+    body.innerHTML = ""; body.append(el("div", "note", "Sorry - something went wrong (" + e.message + ")."));
+  } finally { send.disabled = false; scroll(); q.focus(); }
+}
+
+function grow() { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 180) + "px"; }
+q.oninput = grow;
+$("f").onsubmit = (e) => { e.preventDefault(); const t = q.value.trim(); if (!t || send.disabled) return; q.value = ""; grow(); ask(t); };
+q.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("f").requestSubmit(); } };
+q.focus();
+</script>
+</body>
+</html>
