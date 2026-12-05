@@ -33,7 +33,7 @@ class Chunk:
     section: str | None
 
 
-def _slug(text: str | None, limit: int = 20) -> str:
+def _slug(text: str | None, limit: int = 40) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", (text or "").lower()).strip("_")
     return s[:limit].strip("_") or "x"
 
@@ -68,7 +68,7 @@ def chunk_paragraphs(paragraphs: list[Paragraph]) -> list[Chunk]:
         if ctx == (None, None):   # no heading known -> use the page so the id stays meaningful
             prefix = f"p{min(pages)}" if pages else "x"
         else:
-            prefix = f"{_slug(ctx[0])}_{_slug(ctx[1])}"
+            prefix = "_".join(_slug(x) for x in ctx if x)   # skip an empty chapter/section
         n = counters.get(prefix, 0) + 1   # keyed by slug so truncated names can't collide
         counters[prefix] = n
         chunks.append(Chunk(
