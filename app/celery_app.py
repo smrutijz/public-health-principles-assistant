@@ -9,7 +9,7 @@ celery_main = Celery(
     "public-health-assistant",
     broker=os.getenv("REDIS_BROKER", "redis://localhost:6379/0"),
     backend=os.getenv("REDIS_BACKEND", "redis://localhost:6379/1"),
-    include=["app.services.ingest"],
+    include=["app.services.ingest", "app.services.delete"],
 )
 
 celery_main.conf.task_track_started = True
