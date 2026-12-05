@@ -16,7 +16,7 @@ paths = sys.argv[1:] or ["data/sample1.pdf", "data/sample2.pdf"]
 def upload(endpoint: str, path: str, timeout: float = 600) -> httpx.Response:
     with open(path, "rb") as f:
         return httpx.post(f"{BASE}/{endpoint}", timeout=timeout,
-                          files={"file": (os.path.basename(path), f, "application/pdf")})
+                          files={"file": (os.path.basename(path), f)})
 
 
 # 1st file via the sync endpoint
@@ -25,7 +25,9 @@ print("sync :", r.status_code, r.json())
 
 # 2nd file via the async endpoint, then poll
 r = upload("ingest", paths[-1])
-print("async submitted:", r.json())
+print("async submitted:", r.status_code, r.json())
+if r.status_code != 202:
+    sys.exit(1)
 task_id = r.json()["task_id"]
 while True:
     s = httpx.get(f"{BASE}/status/{task_id}").json()

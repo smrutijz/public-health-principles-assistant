@@ -16,20 +16,21 @@ from app.core.db import get_conn
 
 BASE = "http://localhost:8000/api/v1"
 PDF = "data/sample3.pdf"
+NAME = os.path.basename(PDF)   # filename used for upload, DB lookup and delete
 
 
 def ingest() -> None:
     t = time.time()
     with open(PDF, "rb") as f:
         r = httpx.post(f"{BASE}/ingest-sync", timeout=600,
-                       files={"file": ("sample3.pdf", f, "application/pdf")})
+                       files={"file": (NAME, f)})
     print(f"  {r.status_code} {r.json()}  ({time.time() - t:.1f}s)")
 
 
 def show_chunks() -> None:
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute("select chunk_id, page_start, page_end, chapter from ph_chunks c "
-                    "join ph_documents d on d.id = c.document_id where d.filename = 'sample3.pdf' order by c.id")
+                    "join ph_documents d on d.id = c.document_id where d.filename = %s order by c.id", (NAME,))
         for row in cur.fetchall():
             print("   ", row)
 
@@ -39,7 +40,7 @@ ingest()
 show_chunks()
 
 print("2) delete:")
-print("  ", httpx.delete(f"{BASE}/documents-sync", params={"filename": "sample3.pdf"}).json())
+print("  ", httpx.delete(f"{BASE}/documents-sync", params={"filename": NAME}).json())
 
 print("3) second ingest (should hit the cache, no new ADI pages):")
 ingest()
