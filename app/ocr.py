@@ -7,27 +7,44 @@ footnote, or None for body text) plus a page number per paragraph. That lets
 us drop running headers/footers and recover chapter/section structure
 without any custom regex or LLM cleanup pass.
 
+Env vars / client construction mirror extraction-deepagent's
+app/utils/adiExtractor.py (DOCUMENTINTELLIGENCE_ENDPOINT/_API_KEY,
+AnalyzeDocumentRequest(bytes_source=...)) for consistency across projects.
+
 KNOWN RISK TO VERIFY FIRST: the Free (F0) tier has historically capped
 page count per single analyze call for some prebuilt models (older
 Form Recognizer F0 capped "Read" at 2 pages/request, separate from the
 500-pages/month ceiling). Run `scripts/test_ocr_sample.py` against just
 the first few pages before burning the full 123-page book through this.
-If capped, `extract_pdf` falls back to batching pages via PyPDF and
-re-offsetting page numbers across batches (see `_split_pdf_if_needed`).
 """
 
 from __future__ import annotations
 
 import os
+import threading
 from dataclasses import dataclass
 
 from azure.ai.documentintelligence import DocumentIntelligenceClient
+from azure.ai.documentintelligence.models import AnalyzeDocumentRequest, AnalyzeResult
 from azure.core.credentials import AzureKeyCredential
 
 # Roles that are noise for this task -- drop them from the extracted text.
 NOISE_ROLES = {"pageHeader", "pageFooter", "pageNumber"}
 # Roles that mark structural boundaries (used to tag chunks with chapter/section).
 HEADING_ROLES = {"title", "sectionHeading"}
+
+# Global page/call counter -- Free (F0) tier has a 500-pages/month ceiling,
+# so every analyze call's page count is tracked here to watch quota usage
+# across a session (same pattern as adiExtractor.py's adi_counter).
+_adi_lock = threading.Lock()
+adi_counter = {"pages": 0, "calls": 0}
+
+
+def _accumulate_adi(result: AnalyzeResult) -> None:
+    pages = len(result.pages) if result.pages else 0
+    with _adi_lock:
+        adi_counter["pages"] += pages
+        adi_counter["calls"] += 1
 
 
 @dataclass
@@ -40,8 +57,8 @@ class Paragraph:
 
 
 def _client() -> DocumentIntelligenceClient:
-    endpoint = os.environ["AZURE_DOCINTEL_ENDPOINT"]
-    key = os.environ["AZURE_DOCINTEL_KEY"]
+    endpoint = os.environ["DOCUMENTINTELLIGENCE_ENDPOINT"]
+    key = os.environ["DOCUMENTINTELLIGENCE_API_KEY"]
     return DocumentIntelligenceClient(endpoint=endpoint, credential=AzureKeyCredential(key))
 
 
@@ -54,12 +71,14 @@ def extract_pdf(pdf_path: str) -> list[Paragraph]:
     client = _client()
 
     with open(pdf_path, "rb") as f:
-        poller = client.begin_analyze_document(
-            "prebuilt-layout",
-            body=f,
-            content_type="application/pdf",
-        )
-    result = poller.result()
+        file_bytes = f.read()
+
+    poller = client.begin_analyze_document(
+        "prebuilt-layout",
+        AnalyzeDocumentRequest(bytes_source=file_bytes),
+    )
+    result: AnalyzeResult = poller.result()
+    _accumulate_adi(result)
 
     paragraphs: list[Paragraph] = []
     current_chapter: str | None = None
@@ -102,6 +121,7 @@ if __name__ == "__main__":
     paras = extract_pdf(pdf_path)
     print(f"Extracted {len(paras)} body paragraphs across "
           f"{max((p.page for p in paras if p.page), default=0)} pages.")
+    print(f"ADI usage this run: {adi_counter['pages']} pages / {adi_counter['calls']} call(s).")
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

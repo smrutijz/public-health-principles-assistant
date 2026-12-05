@@ -7,7 +7,10 @@ source chunks via a deep-agent chatbot.
 ## Status
 
 🚧 Scaffolding in progress. See `app/ocr.py` for the OCR extraction module
-(Azure Document Intelligence, `prebuilt-layout`).
+(Azure Document Intelligence, `prebuilt-layout`) and `app/llm.py` for the
+OpenAI chat-model builder. Both mirror the `build_llm()`/ADI-client patterns from the `extraction-deepagent`
+project (env-var-driven, raise clearly if a required key is missing) for
+consistency across projects.
 
 ## Architecture (planned)
 
@@ -39,6 +42,12 @@ cp .env.example .env   # fill in Azure Document Intelligence / OpenAI / Supabase
 pip install -r requirements.txt
 ```
 
+Required env vars (see `.env.example` for where to get each):
+`DOCUMENTINTELLIGENCE_ENDPOINT`, `DOCUMENTINTELLIGENCE_API_KEY`,
+`OPENAI_API_KEY`, `OPENAI_MODEL_NAME`, `SUPABASE_URL`,
+`SUPABASE_SERVICE_KEY`, `SUPABASE_DB_CONNECTION_STRING`,
+`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`.
+
 ### Sanity-check OCR before the full run
 
 The Document Intelligence Free (F0) tier has historically capped pages per
@@ -53,6 +62,7 @@ python scripts/test_ocr_sample.py "Principles of Public Health.pdf" 5
 ```
 app/
   ocr.py        # Azure Document Intelligence extraction
+  llm.py        # build_llm() -- OpenAI ChatOpenAI client
   ...           # chunking.py, index.py, retrieve.py, rerank.py, rag.py, main.py (to come)
 scripts/
   test_ocr_sample.py
