@@ -1,0 +1,204 @@
+[
+  {
+    "question": "What are the main ways to fight disease germs according to the book?",
+    "kind": "answer",
+    "answer": "The book gives three principal ways: keep the body so well and strong that germs cannot live in it, keep germs out of the body, and prevent germs from accumulating in the world by killing as many as possible. It also says we should learn how to keep our bodies strong and ready to fight these germs. The book’s main point is that disease germs can be defeated by strength, prevention, and destroying the germs themselves.",
+    "supporting_chunks": [
+      {
+        "chunk_id": "chapter_i_constant_danger_of_illness_02",
+        "page": 8
+      },
+      {
+        "chunk_id": "chapter_xvi_disease_germs_01",
+        "page": 50
+      }
+    ],
+    "confidence": 0.99,
+    "uncertainty": "The book states the three main ways directly, but it does not expand all of them in the same passage.",
+    "evidence": [
+      {
+        "chunk_id": "chapter_i_constant_danger_of_illness_02",
+        "page": 8,
+        "chapter": "CHAPTER I CONSTANT DANGER OF ILLNESS",
+        "text": "The germ is a very, very small body; it is the smallest living body that we know. Later we shall learn that our bodies are made up of cells, and that these cells are extremely small-so small that it takes a very powerful microscope to see one of them. The germ is still smaller than the cells in our bodies, and it is made of a single cell. There are a great many kinds of germs in the world. Fortunately, most of them are not harmful. Some germs cause disease, but there are other germs that not only are not harmful, but are actually helpful to men. Among the helpful germs are those that enrich the ground, and these should be protected; but all germs that cause disease should be destroyed as rapidly as possible. These germs are fighting all the time against our health. They are not armed with guns and cannon, neither do they build forts from which to fight; but they get inside our bodies and attack us there.\nThe nature of a germ\n[3] There are three principal ways by which we fight disease germs: first, by keeping our bodies so well and strong that germs cannot live in them; second, by\nHow to fight keeping germs out of our bodies; third, by preventing germs from accumulating in germs the world-that is, by killing as many of them as possible.\nIf it is possible to keep so well and strong that disease germs cannot live in our bodies, you will naturally infer that there are other causes of sickness besides disease germs. That is true, for there are a great many things beside germs that cause our bodies to get into such a condition that disease germs can enter and grow and make us ill. We sometimes call this a \"run-down\" condition. Before we begin, then, to study the germs that cause disease, we must learn how to keep our bodies strong and ready to fight these germs."
+      },
+      {
+        "chunk_id": "chapter_xvi_disease_germs_01",
+        "page": 50,
+        "chapter": "CHAPTER XVI DISEASE GERMS",
+        "text": "We have learned that the body is made up of cells, and that each cell is alive. The cells in our bodies cannot live separately. There are, however, certain animals and plants that are each made up of a single cell. These animals and plants are called germs, and some of them cause disease.\nThese germs are so exceedingly small that we can see them only with the aid of a microscope. They differ in appearance one from another, as a pine tree differs from an ash, or an American child from a Chinese child. When you plant your garden, you put sweet peas in one place and asters in another, and you know that you will have sweet peas growing where you planted the pea seeds, and asters growing where the aster seeds were put. So it is with these little germs; you will no more get tuberculosis from typhoid fever germs than you would get asters from pea seeds.\nNow, while there are many, many kinds of germs in the world, there are only certain ones that cause certain diseases, and we have learned where these germs like to live and how to kill them. We also know that they come only from some person or animal sick with the particular disease which they cause. Typhoid fever germs are not given off by a person suffering with tuberculosis, nor are diphtheria germs given off by a typhoid fever patient, but the germ of each disease is given off by some person or animal suffering from that particular disease.\n[74]\nIf we kill all the germs that come from people sick with a certain disease, no one else can catch that disease. Knowing this, it seems unnecessary for anyone ever to be sick with disease that is caused by a germ. This is literally true, and the only reason that we have germ diseases is because we do not kill the germs that come from the sick people.\nProfessor Irving Fisher of Yale University has said, \"It is entirely possible to wipe out consumption within a single generation.\" It may not actually be done so quickly, but it is certain that the disease can finally be wiped out, though it may require many generations to accomplish it."
+      }
+    ],
+    "model_confidence": 0.99,
+    "faithfulness": 1.0,
+    "sentences": [
+      {
+        "text": "The book gives three principal ways: keep the body so well and strong that germs cannot live in it, keep germs out of the body, and prevent germs from accumulating in the world by killing as many as possible.",
+        "supported": true
+      },
+      {
+        "text": "It also says we should learn how to keep our bodies strong and ready to fight these germs.",
+        "supported": true
+      },
+      {
+        "text": "The book’s main point is that disease germs can be defeated by strength, prevention, and destroying the germs themselves.",
+        "supported": true
+      }
+    ],
+    "unsupported_claims": [],
+    "tools_used": [
+      "search_book",
+      "search_book",
+      "submit_answer"
+    ],
+    "memory_updated": false,
+    "thread_id": "chat_2d4d9df8f3c0",
+    "chunks_retrieved": 5
+  },
+  {
+    "question": "How does the book describe the importance of pure air and its effect on health?",
+    "kind": "answer",
+    "answer": "The book says pure, fresh air is necessary because the body needs oxygen, which the blood takes from the air and gives to the body’s cells. It warns that impure air uses up oxygen and adds poisonous carbon dioxid, which makes people drowsy, harms the cells, and can even kill them. It also says people should never breathe the same air twice, and that good ventilation in rooms and houses is needed to keep the air pure.",
+    "supporting_chunks": [
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_01",
+        "page": 33
+      },
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_02",
+        "page": 33
+      },
+      {
+        "chunk_id": "appendix_4_a_summary_of_anatomy_bones_an_the_respiratory_system_02",
+        "page": 109
+      }
+    ],
+    "confidence": 0.95,
+    "uncertainty": "The book gives a clear general explanation of pure air and health, but it does not give a modern scientific account.",
+    "evidence": [
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_01",
+        "page": 33,
+        "chapter": "CHAPTER XI NECESSITY FOR PURE AIR AND HOW TO SECURE IT",
+        "text": "We have learned how the cells of the body are killed by starvation. Now let us learn how they are choked to death, or killed by lack of air.\nThe cells of the body need oxygen, and the only way we can give it to them is by means of air. Every time we take air into our lungs we are giving oxygen to the red corpuscles or cells in the blood, which distribute it to the other cells in the body. The air that goes into our lungs, if it is fresh and pure, contains a great deal of oxygen and a very little of another gas called carbon dioxid. The air that comes out of the lungs contains a very little oxygen and a great deal of carbon dioxid. The blood not only takes the oxygen out of the air, but gives carbon dioxid to the air. This carbon dioxid is very poisonous, and would kill the cells if it remained in the blood; hence we should never breathe the same air twice. There is no lack of fresh air in the world, and no excuse for anyone's ever breathing air that is not pure.\nHow air is changed in the body\nEffects of impure air\n[46]\nIf you close all the windows and doors in the schoolroom and shut up the ventilators, you will soon find that you are not able to pay close attention to your studies, and in a little while you will begin to feel drowsy. This is because you have used up so much of the oxygen in the air that there is no longer enough to supply the demands of the little cells, and because, in addition, you are taking into your bodies the poisonous carbon dioxid that has been breathed out into the room. It takes a great deal of fresh air to supply the body with oxygen-about 1,250 cubic feet of air each hour. With thirty or forty children in a room, it does not take long to use up all the oxygen. So there should be a constant supply of fresh air coming into the room.\nMethods of ventilation"
+      },
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_02",
+        "page": 33,
+        "chapter": "CHAPTER XI NECESSITY FOR PURE AIR AND HOW TO SECURE IT",
+        "text": "It is not only in the schoolroom that you need oxygen. When you are out-of- doors you get an abundance of fresh air, but from a great many houses every bit of fresh air is shut out. It is always possible to let an abundance of fresh air into any house without causing a draft. A piece of board can be made to fit into a window frame so that when the window is raised, the air will be directed upward and will not cause a draft. Hot-air furnaces are made with cold- air pipes. The fresh air from outdoors comes through these cold-air pipes and, after being heated, is driven into the FIG. 25. Results of breathing good and bad air. rooms of the house. Some people think they will save coal by closing these drafts. Not only do they not save coal (for the furnace does not give as much heat when this draft is closed), but they kill their body cells by refusing to give them oxygen. The cold-air pipe in a hot-air furnace should always be kept wide open.\nIn houses heated with steam or hot water, either the windows must be kept open, or some other way must be provided for admitting fresh air and taking out foul air.\n[47]\nThese arrangements constitute a system of ventilation. Houses heated with stoves must also be provided with some means of ventilation. The stove, by its draft, takes out a little of the foul air, but it will not take out more air than one person poisons.\nFIG. 26. Restfulness: Effect of good ventilation in a sleeping-room, with the right position for sleeping.\nFIG. 27. Restlessness: Effect of poor ventilation in a sleeping-room, with the wrong position for sleeping."
+      },
+      {
+        "chunk_id": "appendix_4_a_summary_of_anatomy_bones_an_the_respiratory_system_02",
+        "page": 109,
+        "chapter": "APPENDIX[4] A SUMMARY OF ANATOMY BONES AND JOINTS",
+        "text": "The lungs are the most important part of the respiratory system. They are made up of lobes. There are two lobes in the left lung and three in the right. Each lobe is divided into The lungs lobules, which means small lobes. Each lobule is divided into air spaces. In these air spaces, or cells, the work of the lungs is performed.\n[176]\nThe capillaries run in the thin walls of the air spaces. The walls of these fine blood vessels are so very thin that the air in the air cells comes in almost direct contact with the blood in the vessels. While the blood is passing through the vessels in the walls of the air spaces, something happens to both the blood and the air. The air we take into our lungs contains a great deal of oxygen and very little carbon dioxid. The air that comes out of our lungs contains a great deal of carbon dioxid and much less oxygen. In other words, the oxygen from the air goes into the blood, and the carbon dioxid from the blood goes out into the air.\n[177]\nIf the air we breathe is not pure and does not contain enough oxygen, the blood cannot get all the oxygen we need, and the cells of the body become sick and die. If, when we breathe, we do not fill each little air cell in our lungs with air, a great deal of the blood sent to the lungs for oxygen cannot get it. If we wear very tight clothing we cannot take a full breath and hence cannot fill all the air spaces with air. If the air spaces in the lungs are not filled, the blood does not get the oxygen it needs, as there is no other place in the body to get it.\nAir cells\nNecessity of pure air"
+      }
+    ],
+    "model_confidence": 0.95,
+    "faithfulness": 1.0,
+    "sentences": [
+      {
+        "text": "The book says pure, fresh air is necessary because the body needs oxygen, which the blood takes from the air and gives to the body’s cells.",
+        "supported": true
+      },
+      {
+        "text": "It warns that impure air uses up oxygen and adds poisonous carbon dioxid, which makes people drowsy, harms the cells, and can even kill them.",
+        "supported": true
+      },
+      {
+        "text": "It also says people should never breathe the same air twice, and that good ventilation in rooms and houses is needed to keep the air pure.",
+        "supported": true
+      }
+    ],
+    "unsupported_claims": [],
+    "tools_used": [
+      "search_book",
+      "submit_answer"
+    ],
+    "memory_updated": false,
+    "thread_id": "chat_d588f3e361e6",
+    "chunks_retrieved": 5
+  },
+  {
+    "question": "Based on the principles described in the book, explain why preventing germs from entering the body and maintaining a clean environment together are more effective than either measure alone in reducing disease.",
+    "kind": "answer",
+    "answer": "The book’s principle is that disease is best reduced by combining defenses: keeping the body strong, keeping germs out of the body, and preventing germs from accumulating in the world. It supports this by saying germs get into the body and attack there, that germs enter through air and through breaks in the skin, and that dirty places have more germs than clean ones. So cleaning the environment reduces the number of germs available to enter, while blocking entry reduces the chance that the germs that remain can get in and cause illness.",
+    "supporting_chunks": [
+      {
+        "chunk_id": "chapter_i_constant_danger_of_illness_02",
+        "page": 8
+      },
+      {
+        "chunk_id": "chapter_xx_transmission_of_disease_throu_01",
+        "page": 60
+      },
+      {
+        "chunk_id": "chapter_xxii_how_to_keep_germs_out_of_wo_01",
+        "page": 64
+      },
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_01",
+        "page": 33
+      }
+    ],
+    "confidence": 0.6,
+    "uncertainty": "The book states the separate principles clearly, but the exact claim that the two measures are more effective together is an inference rather than a direct sentence.",
+    "evidence": [
+      {
+        "chunk_id": "chapter_i_constant_danger_of_illness_02",
+        "page": 8,
+        "chapter": "CHAPTER I CONSTANT DANGER OF ILLNESS",
+        "text": "The germ is a very, very small body; it is the smallest living body that we know. Later we shall learn that our bodies are made up of cells, and that these cells are extremely small-so small that it takes a very powerful microscope to see one of them. The germ is still smaller than the cells in our bodies, and it is made of a single cell. There are a great many kinds of germs in the world. Fortunately, most of them are not harmful. Some germs cause disease, but there are other germs that not only are not harmful, but are actually helpful to men. Among the helpful germs are those that enrich the ground, and these should be protected; but all germs that cause disease should be destroyed as rapidly as possible. These germs are fighting all the time against our health. They are not armed with guns and cannon, neither do they build forts from which to fight; but they get inside our bodies and attack us there.\nThe nature of a germ\n[3] There are three principal ways by which we fight disease germs: first, by keeping our bodies so well and strong that germs cannot live in them; second, by\nHow to fight keeping germs out of our bodies; third, by preventing germs from accumulating in germs the world-that is, by killing as many of them as possible.\nIf it is possible to keep so well and strong that disease germs cannot live in our bodies, you will naturally infer that there are other causes of sickness besides disease germs. That is true, for there are a great many things beside germs that cause our bodies to get into such a condition that disease germs can enter and grow and make us ill. We sometimes call this a \"run-down\" condition. Before we begin, then, to study the germs that cause disease, we must learn how to keep our bodies strong and ready to fight these germs."
+      },
+      {
+        "chunk_id": "chapter_xx_transmission_of_disease_throu_01",
+        "page": 60,
+        "chapter": "CHAPTER XX TRANSMISSION OF DISEASE THROUGH THE AIR",
+        "text": "We take germs into our bodies with the air that we breathe. Since we cannot stop breathing and live, we must see to it that the air we breathe is kept pure.\nThere are always more germs in the air of places in which people live closely crowded together than where there are only a few people. This is proved by Figure 47, which shows that many more germs were found on a culture plate exposed in the downtown part of New York City than on another plate exposed far uptown, where there are not so many people. Remember, however, that all germs are not disease germs.\na\nb\nFIG. 47. (a) Prevalence of germs in air of thickly populated districts. (b) Prevalence of germs in air of sparsely populated districts.\nDisease germs in the air\nHow do the disease germs get into the air? When one sneezes, a spray of droplets is thrown into the air. If the person sneezing has the grip, these droplets contain the germs that cause grip. Whenever a person with consumption coughs, he sprays droplets which contain the germs that cause consumption.\nIf a person would hold a handkerchief before his mouth when he coughs or sneezes, these droplets of moisture would not be sprayed into the air, and the disease germs in them would not be scattered about. You ask, \"Shall everyone who is sick hold a handkerchief before the mouth when sneezing or coughing?\" Everyone, whether sick or well, ought to hold a handkerchief before the mouth when sneezing or coughing. Learn to do this at once, and never forget it.\n[90]"
+      },
+      {
+        "chunk_id": "chapter_xxii_how_to_keep_germs_out_of_wo_01",
+        "page": 64,
+        "chapter": "CHAPTER XXII HOW TO KEEP GERMS OUT OF WOUNDS",
+        "text": "Germs get into our bodies through breaks in the skin. These breaks may be made by a cut or a scratch, by the bite of an insect, or even by the pulling out of a hair. There are some special germs, such as those which cause yellow fever, which are introduced by the bite of an insect; but at present we will consider only those germs that would naturally enter through any break in the skin.\nHow germs get through the skin\nEffect of germs in wounds\n[96]\nThe skin of the human body acts as an armor against certain germs that are constantly trying to get through it. There are several germs of this class. Some of them cause white pus, or matter, but this is the least dangerous kind of all. Another kind causes boils or even blood poisoning, and another kind causes erysipelas.\nWe cannot get rid of these germs, for they are everywhere, to a greater or less degree; but they are more abundant in dirty than in clean places. They cause every degree of inflammation, from a slight redness of the skin to the blood poisoning that brings death.\nSometimes you will hear people say that a wound suppurated (that is, became inflamed and full of matter) because the blood was in bad condition. As a matter of fact, there would have been no suppuration if germs had not got into the wound. It was not the condition of the blood that caused the suppuration, but the germs.\nReal cause of suppuration\nSometimes, when only a few germs get into a wound, and when the cells of the body are FIG. 50. Small, deep wounds are very liable to become infected. all in good condition and doing their work properly, the suppuration will be very slight, because the healthy cells of the body will kill the germs. But if very many germs get in, even healthy body cells cannot kill them all."
+      },
+      {
+        "chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_01",
+        "page": 33,
+        "chapter": "CHAPTER XI NECESSITY FOR PURE AIR AND HOW TO SECURE IT",
+        "text": "We have learned how the cells of the body are killed by starvation. Now let us learn how they are choked to death, or killed by lack of air.\nThe cells of the body need oxygen, and the only way we can give it to them is by means of air. Every time we take air into our lungs we are giving oxygen to the red corpuscles or cells in the blood, which distribute it to the other cells in the body. The air that goes into our lungs, if it is fresh and pure, contains a great deal of oxygen and a very little of another gas called carbon dioxid. The air that comes out of the lungs contains a very little oxygen and a great deal of carbon dioxid. The blood not only takes the oxygen out of the air, but gives carbon dioxid to the air. This carbon dioxid is very poisonous, and would kill the cells if it remained in the blood; hence we should never breathe the same air twice. There is no lack of fresh air in the world, and no excuse for anyone's ever breathing air that is not pure.\nHow air is changed in the body\nEffects of impure air\n[46]\nIf you close all the windows and doors in the schoolroom and shut up the ventilators, you will soon find that you are not able to pay close attention to your studies, and in a little while you will begin to feel drowsy. This is because you have used up so much of the oxygen in the air that there is no longer enough to supply the demands of the little cells, and because, in addition, you are taking into your bodies the poisonous carbon dioxid that has been breathed out into the room. It takes a great deal of fresh air to supply the body with oxygen-about 1,250 cubic feet of air each hour. With thirty or forty children in a room, it does not take long to use up all the oxygen. So there should be a constant supply of fresh air coming into the room.\nMethods of ventilation"
+      }
+    ],
+    "model_confidence": 0.9,
+    "faithfulness": 0.67,
+    "sentences": [
+      {
+        "text": "The book’s principle is that disease is best reduced by combining defenses: keeping the body strong, keeping germs out of the body, and preventing germs from accumulating in the world.",
+        "supported": true
+      },
+      {
+        "text": "It supports this by saying germs get into the body and attack there, that germs enter through air and through breaks in the skin, and that dirty places have more germs than clean ones.",
+        "supported": true
+      },
+      {
+        "text": "So cleaning the environment reduces the number of germs available to enter, while blocking entry reduces the chance that the germs that remain can get in and cause illness.",
+        "supported": false
+      }
+    ],
+    "unsupported_claims": [
+      "So cleaning the environment reduces the number of germs available to enter, while blocking entry reduces the chance that the germs that remain can get in and cause illness."
+    ],
+    "tools_used": [
+      "search_book",
+      "search_book",
+      "submit_answer",
+      "search_book",
+      "search_book",
+      "submit_answer"
+    ],
+    "memory_updated": false,
+    "thread_id": "chat_63131fd9d203",
+    "chunks_retrieved": 10
+  }
+]

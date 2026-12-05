@@ -1,70 +1,74 @@
 # Public Health Principles Assistant
 
-OCR + hybrid RAG pipeline over a scanned public-domain book (*Principles of
-Public Health*, Project Gutenberg), answering grounded questions with cited
-source chunks via a deep-agent chatbot.
+RAG chatbot over the scanned 123-page book *Principles of Public Health* (Project Gutenberg).
+OCR -> chunking -> embeddings in Postgres/pgvector -> a LangChain `deepagents` agent that answers only from retrieved
+chunks and cites them. Answer shape: `{"question","answer","supporting_chunks":[{"chunk_id","page"}]}` (+ confidence extras).
 
-## Status
+Answer function: `app.services.harness.answer_question(question, thread_id=None) -> dict`.
+Sample output for the three assignment questions: `outputs/answers.json`.
 
-🚧 Scaffolding in progress. See `app/ocr.py` for the OCR extraction module
-(Azure Document Intelligence, `prebuilt-layout`) and `app/llm.py` for the
-OpenAI chat-model builder. Both mirror the `build_llm()`/ADI-client patterns from the `extraction-deepagent`
-project (env-var-driven, raise clearly if a required key is missing) for
-consistency across projects.
-
-## Architecture (planned)
-
-- **OCR**: Azure Document Intelligence (`prebuilt-layout`) — structured
-  paragraphs with role tags (title/sectionHeading/pageHeader/pageFooter/
-  pageNumber/text) and native page numbers, so chapter/section structure
-  and header/footer noise are handled by the extraction step itself.
-- **Chunk + index**: Supabase (Postgres + `pgvector`) with both a vector
-  column (dense, OpenAI `text-embedding-3-small`) and a `tsvector` column
-  (lexical full-text search), fused via Reciprocal Rank Fusion for hybrid
-  retrieval.
-- **Rerank**: LLM-based listwise rerank (`gpt-4o-mini`) over the fused
-  top-k before it reaches the answering model.
-- **Chatbot engine**: `deepagents` (`create_deep_agent`) — a `search_book`
-  retrieval tool, a planning/todo-driven decomposition for multi-theme
-  questions, subagent fan-out for per-theme analysis, `RubricMiddleware`
-  for grounding checks, and a `submit_answer` tool enforcing the required
-  JSON output schema.
-- **API**: FastAPI, `/query` endpoint, minimal static chat UI.
-- **Observability**: Langfuse tracing (retrieval candidates, rerank
-  scores, prompts, grounding verdicts, token usage).
-- **Deployment**: Dockerfile + GitHub Actions → GHCR; deployed on an
-  existing GCP VM (nginx routing configured separately).
-
-## Setup
-
-```bash
-cp .env.example .env   # fill in Azure Document Intelligence / OpenAI / Supabase / Langfuse creds
+## Run
+```
 uv sync
+cp .env.example .env            # fill in keys
+uv run python scripts/apply_schema.py
+docker compose up -d --build    # redis + api (:8000) + celery worker
+uv run python scripts/ingest_async.py              # ingest the book (cached OCR makes re-runs free)
+uv run python test/test_query.py sync              # or: async
+uv run python test/test_features.py                # multi-turn, memory write, Langfuse, off-topic
 ```
+API (each has sync + async/Celery): `POST /api/v1/ingest-sync|ingest`, `POST /api/v1/query-sync|query`,
+`POST /api/v1/query-stream` (SSE: live `tool_call`/`tool_result` steps, then the final `result`),
+`DELETE /api/v1/documents-sync|documents`, `GET /api/v1/status/{id}`, `POST /api/v1/cancel/{id}`.
 
-Required env vars (see `.env.example` for where to get each):
-`DOCUMENTINTELLIGENCE_ENDPOINT`, `DOCUMENTINTELLIGENCE_API_KEY`,
-`OPENAI_API_KEY`, `OPENAI_MODEL_NAME`, `POSTGRES_DSN`,
-`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`.
+## Approach
+1. **OCR** - Azure Document Intelligence `prebuilt-layout`, in 2-page batches (free-tier limit), each batch cached
+   (Azure Blob, keyed by file SHA-256 + batch) so re-ingesting or resuming costs no quota. Paragraphs come back with roles:
+   running headers/footers/page numbers are dropped, `[Pg N]` markers stripped, the Contents pages and the back-of-book
+   Index are excluded, and `CHAPTER <n>` + title lines are merged so chapter/section structure survives.
+2. **Chunking** - by paragraph, packed to ~450 tokens (max 700, tiktoken cl100k), never crossing a chapter/section.
+   `chunk_id` = slug of chapter/section + counter (e.g. `chapter_xi_necessity_for_pure_air_and_ho_02`); page kept.
+   162 chunks.
+3. **Embeddings / store** - `text-embedding-3-small` (1536-d) in Supabase Postgres: pgvector HNSW + generated `tsvector`
+   (GIN). Retrieval = SQL function `ph_hybrid_search` fusing both rankings with Reciprocal Rank Fusion.
+4. **Agent** (`app/utils/bookTools.py`) - `create_deep_agent` with:
+   - `search_book` (hybrid retrieval, k<=12) and `submit_answer` (the only way to finish). `submit_answer` rejects chunk_ids
+     that were never retrieved, and if no chunk supports the answer it replaces the answer with
+     "The book does not cover this question." (verified: an off-topic question no longer leaks outside knowledge).
+   - **Skills** (`app/agent_files/skills/`, read-only, loaded once): `book-qa`, `multi-part-reasoning` (decompose, delegate
+     to the `evidence-researcher` subagent, synthesize - for question 3).
+   - **Memory** (Azure Blob `memories/`): `AGENTS.md` = standing rules, synced from `app/agent_files/memory_seed/` and
+     read-only to the agent; `learned_notes.md` = the agent's own notes, read/write/rewrite. Memory is written ONLY from
+     user feedback in chat (a correction, a preference, thumbs up/down + comment, "remember ...") -- not from ordinary
+     questions. A pure-feedback turn ends with `submit_answer(kind="feedback_ack")`; the next answers follow the notes
+     (verified: "keep answers to two sentences" was saved and then applied). Optional request field
+     `feedback: {rating, comment}`.
+   - **Checkpointing** - Postgres checkpointer (in-memory fallback); same `thread_id` = multi-turn chat (verified).
+   - **RubricMiddleware** - a grader can send the agent back to revise (grounded, complete, concise).
+5. **Prompt** - system prompt + AGENTS.md memory + skills; the model only sees book text via tool results.
 
-### Sanity-check OCR before the full run
+## Confidence and uncertainty (bonus)
+`confidence = model_confidence x faithfulness`. Faithfulness comes from an independent LLM-as-judge pass
+(`app/utils/groundingCheck.py`) that splits the answer into sentences and marks each supported / unsupported by the cited
+chunks only. The result carries `sentences` (per-sentence `supported` flag, for highlighting uncertain text in a UI),
+`unsupported_claims`, and the model's own `uncertainty` note. Off-topic questions get no citations and confidence 0.
+Limits: the judge is itself an LLM (can be harsh on meta-sentences or lenient on paraphrase); not a human-validated metric.
+Correctness is evaluated by (a) citation validity (ids must exist), (b) faithfulness above, (c) manual review vs. the book.
 
-The Document Intelligence Free (F0) tier has historically capped pages per
-call for some prebuilt models. Verify on a small slice first:
+## Tracing and monitoring (bonus, implemented)
+Langfuse via a per-run `CallbackHandler` (built after Celery's fork, flushed in `finally`). Each run is a trace with
+`session_id = thread_id` and tag `public-health-qa`, containing every LLM call (model name/version, prompts), tool call
+(`search_book` query -> returned chunk_ids), subagent run, rubric grading and the grounding judge. Link from answer to
+evidence: the response includes `thread_id`, `supporting_chunks`, `evidence` and `tools_used`; the checkpoint history in
+Postgres holds the full transcript per thread. Metrics available in Langfuse: latency, tokens, cost per trace; planned
+alerts on faithfulness < 0.5 and "does not cover" rate.
 
-```bash
-uv run python scripts/test_ocr_sample.py "Principles of Public Health.pdf" 5
-```
-
-## Repo layout
-
-```
-app/
-  ocr.py        # Azure Document Intelligence extraction
-  llm.py        # build_llm() -- OpenAI ChatOpenAI client
-  ...           # chunking.py, index.py, retrieve.py, rerank.py, rag.py, main.py (to come)
-scripts/
-  test_ocr_sample.py
-outputs/
-  answers.json  # required Q&A output, generated once the pipeline runs end-to-end
-```
+## Assumptions, limits, known failures
+- Single book; retrieval is not scoped per document yet.
+- OCR: a few chapter headings lost their number in OCR (title kept). Chunk quality was inspected by hand, not scored.
+- No separate reranker: the agent judges relevance and can re-search. Q3-style synthesis questions vary run to run
+  (sometimes the subagent is used, sometimes two searches); `gpt-5.4-mini` was clearly better than `gpt-4o-mini`
+  (the latter produced muddled Q3 answers and 1.0 confidence).
+- The agent sometimes finishes without `submit_answer`; the harness nudges it up to twice.
+- Writable `learned_notes.md` is a prompt-injection risk (accepted for now; the rules file is protected); no auth or rate limiting yet.
+- Model confidence is still optimistic; the faithfulness factor pulls it down but run-to-run variance exists.

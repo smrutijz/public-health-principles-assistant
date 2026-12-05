@@ -1,0 +1,35 @@
+# AI-assisted development log
+
+**Tool:** Claude Code (CLI) driving the whole build, plus the LangChain docs MCP for `deepagents` API details and the
+sibling repo `extraction-deepagent` as the convention reference. I owned decisions, ran the manual test scripts and committed.
+
+## Workflow / representative prompts
+- "Mirror extraction-deepagent conventions; every API sync + async; use uv; ADI is always the OCR."
+- "Test small samples before the full book." -> 2-5 page samples before the 123-page run.
+- "Use deepagents' full potential: memory, checkpointing, skills, Langfuse like our extraction agent."
+- "Memory should be read/write on Blob; skills read-only, loaded once."
+
+## Generated components
+OCR + batching + cache (`adiExtractor.py`, `ocrCache.py`), chunker, schema + hybrid-search SQL, ingest/delete/status/cancel
+APIs (FastAPI + Celery), Docker, the deepagents harness (`bookTools.py`, `harness.py`), Blob memory backend,
+grounding judge, skills/memory files, test scripts, README.
+
+## Validation performed
+- Small PDF samples, then full book (123 pages -> 162 chunks); chunk text inspected by hand.
+- Retrieval checked per assignment question before adding the agent.
+- `test/test_query.py` (sync + async through Docker/Celery) and `test/test_features.py`: multi-turn, agent memory write,
+  Langfuse traces found by session id, off-topic refusal.
+- Compared `gpt-4o-mini` vs `gpt-5.4-mini` on the three questions.
+
+## Corrections to AI-generated output
+- Contents and Index pages were being ingested and chapter labels were wrong -> regex/logic fixes, re-ingest (free via cache).
+- A shell/python heredoc turned `\b` into a backspace in two regexes, silently disabling the Contents filter; found with
+  `cat -v`, fixed with the editor tool. Rule added to CLAUDE.md.
+- Reference `BlobBackend.write` refused overwrites -> rewrote it so the agent can rewrite memory; deepagents memory needs
+  `download_files`/`upload_files`, which the reference never implemented (run crashed until added).
+- Off-topic question was answered from outside knowledge ("France won...") -> `submit_answer` now forces a refusal when no chunk supports it.
+- Model confidence was ~1.0 regardless -> added independent faithfulness judge.
+- Langfuse's old `/api/public/traces` endpoint returns 410 -> verification uses `/api/public/v2/observations`.
+- Windows default encoding broke `answers.json` writing -> explicit UTF-8.
+- Agent edited the wrong memory section despite the prompt -> split into read-only `AGENTS.md` + writable `learned_notes.md` with a deny permission (structural fix, not prompt-only).
+- Answers leaked internal wording in `uncertainty` and chunk ids in answer text -> prompt rules + tool docstring.

@@ -30,6 +30,8 @@ dependencies = [
     "celery>=5.7.0",
     "redis>=8.2.0",
     "azure-storage-blob>=12.31.1",
+    "langgraph-checkpoint-postgres>=3.1.2",
+    "psycopg[binary]>=3.2",
 ]
 
 [tool.uv]
