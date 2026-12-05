@@ -1,0 +1,51 @@
+x-app-env: &app-env
+  env_file:
+    - .env
+  environment:
+    REDIS_BROKER: redis://redis:6379/0
+    REDIS_BACKEND: redis://redis:6379/1
+    UPLOAD_DIR: /data/uploads
+  volumes:
+    - uploads:/data/uploads
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    restart: unless-stopped
+    <<: *app-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    build: .
+    restart: unless-stopped
+    # Low concurrency: each ingest is a long OCR + embedding job.
+    command: ["celery", "-A", "app.celery_app", "worker", "-l", "info", "--concurrency=2"]
+    <<: *app-env
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  uploads:

@@ -27,6 +27,10 @@ from dataclasses import dataclass
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from azure.ai.documentintelligence.models import AnalyzeDocumentRequest, AnalyzeResult
 from azure.core.credentials import AzureKeyCredential
+from dotenv import load_dotenv
+from pypdf import PdfReader
+
+load_dotenv()
 
 # Roles that are noise for this task -- drop them from the extracted text.
 NOISE_ROLES = {"pageHeader", "pageFooter", "pageNumber"}
@@ -79,6 +83,16 @@ def extract_pdf(pdf_path: str) -> list[Paragraph]:
     )
     result: AnalyzeResult = poller.result()
     _accumulate_adi(result)
+
+    # Fail loudly on a partial result (e.g. a Free-tier per-call page cap)
+    # instead of silently ingesting a truncated book.
+    expected = len(PdfReader(pdf_path).pages)
+    got = len(result.pages) if result.pages else 0
+    if got < expected:
+        raise RuntimeError(
+            f"ADI returned {got} of {expected} pages -- the tier may cap pages per call. "
+            "Refusing to ingest a partial document."
+        )
 
     paragraphs: list[Paragraph] = []
     current_chapter: str | None = None

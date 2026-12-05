@@ -39,7 +39,7 @@ consistency across projects.
 
 ```bash
 cp .env.example .env   # fill in Azure Document Intelligence / OpenAI / Supabase / Langfuse creds
-pip install -r requirements.txt
+uv sync
 ```
 
 Required env vars (see `.env.example` for where to get each):
@@ -54,7 +54,7 @@ The Document Intelligence Free (F0) tier has historically capped pages per
 call for some prebuilt models. Verify on a small slice first:
 
 ```bash
-python scripts/test_ocr_sample.py "Principles of Public Health.pdf" 5
+uv run python scripts/test_ocr_sample.py "Principles of Public Health.pdf" 5
 ```
 
 ## Repo layout

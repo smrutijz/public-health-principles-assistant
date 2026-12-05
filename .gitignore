@@ -6,3 +6,6 @@ venv/
 outputs/raw_ocr_cache.json
 *.log
 .DS_Store
+
+# local sample/test data
+data/
