@@ -21,6 +21,55 @@ API (each has sync + async/Celery): `POST /api/v1/ingest-sync|ingest`, `POST /ap
 `POST /api/v1/query-stream` (SSE: live `tool_call`/`tool_result` steps, then the final `result`),
 `DELETE /api/v1/documents-sync|documents`, `GET /api/v1/status/{id}`, `POST /api/v1/cancel/{id}`.
 
+## Deploy (Azure App Service, Linux custom container + sidecars)
+- **Image:** `.github/workflows/docker-publish.yml` builds the Dockerfile on every push to `main` and pushes
+  `smrutijz/public-health-principles-assistant:latest` (and `:<short-sha>`) to Docker Hub. One-time setup: add the repo
+  secret `DOCKERHUB_TOKEN` (Docker Hub access token, Read & Write). The one image runs the API and the worker.
+- **Main container:** that image, app setting `WEBSITES_PORT=8000` (App Service only routes external traffic to the main
+  container). Add all `.env` values as app settings, plus `REDIS_BROKER=redis://localhost:6379/0` and
+  `REDIS_BACKEND=redis://localhost:6379/1`.
+- **Sidecars** (share `localhost` with the main container): `redis:7-alpine` (port 6379) - this replaces a separate Redis
+  service - and, only if you use the async `/query`, a second container from the same image with startup command
+  `celery -A app.celery_app worker -l info --concurrency=2`. Without the worker, `/query` tasks are never consumed
+  (`/query-sync` and `/query-stream` don't need Redis or the worker).
+- **Caveats:** (1) sidecar/custom-container support on the *Free (F1)* tier is unconfirmed - Microsoft's docs name no tier;
+  if portal creation refuses it, Basic (B1) is the usual minimum. (2) Ingest (`/ingest*`) uploads a file that the API
+  container saves and the worker must read; sidecars don't share a disk, so ingest from your laptop/compose instead - the
+  deployed app only needs the already-ingested Postgres data. (3) Redis in a sidecar is ephemeral: task results vanish on restart.
+
+## Response shapes (`kind`) - read this before building a client
+Every endpoint (`/query-sync` returns it directly, `/query` returns it under `result` in `/status/{id}`, `/query-stream`
+sends it as the final `{"type":"result","data":...}` event) returns one JSON object whose `kind` is one of two values.
+Follow-up questions use the same `thread_id` and return the same shapes.
+
+**1. `kind: "answer"`** - a book answer (every first message, and every follow-up question). The assignment's three keys
+are always present:
+```json
+{"kind": "answer",
+ "question": "...", "answer": "...",
+ "supporting_chunks": [{"chunk_id": "chapter_xi_necessity_for_pure_air_and_ho_01", "page": 33}],
+ "confidence": 0.84, "faithfulness": 1.0, "uncertainty": "...", "evidence": [...], "sentences": [...],
+ "unsupported_claims": [], "thread_id": "...", "tools_used": [...], "learning_recorded": false}
+```
+If the book does not cover the question: `answer` = "The book does not cover this question.", `supporting_chunks` = `[]`,
+`confidence` = 0.
+
+**2. `kind: "feedback_ack"`** - the user's message was *only* feedback ("thanks, but too long", a thumbs-down with a
+comment) and asked nothing new. No book search happens; the agent acknowledges in one sentence and proposes a lesson for
+human review (see "Learning from feedback"). `supporting_chunks` is `[]`, `confidence` is `null`, and `faithfulness`,
+`sentences`, `unsupported_claims` are absent:
+```json
+{"kind": "feedback_ack", "question": "(feedback)" or the user's text, "answer": "Got it - I'll keep future answers shorter.",
+ "supporting_chunks": [], "confidence": null, "uncertainty": "", "evidence": [], "thread_id": "...", "learning_recorded": true}
+```
+A message with feedback **and** a new question is answered normally (`kind: "answer"`) and the lesson is still recorded.
+Clients must therefore check `kind` (and handle `confidence: null`) instead of assuming every reply is a book answer.
+How the kind is decided: a small LLM classifier labels each follow-up as `question`, `feedback_only` or `both`
+(`app/utils/turnClassifier.py`); a request with only the `feedback` field is always `feedback_only`. `submit_answer`
+enforces it in code: an `answer` is rejected for a feedback-only message and a `feedback_ack` for a message with a question.
+Check by hand: `uv run python test/test_format.py chat` (expects answer, answer, feedback_ack) or `... all`
+(format + latency of the async, sync and stream endpoints).
+
 ## Approach
 1. **OCR** - Azure Document Intelligence `prebuilt-layout`, in 2-page batches (free-tier limit), each batch cached
    (Azure Blob, keyed by file SHA-256 + batch) so re-ingesting or resuming costs no quota. Paragraphs come back with roles:

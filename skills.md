@@ -36,3 +36,5 @@ grounding judge, skills/memory files, test scripts, README.
 - Answers leaked internal wording in `uncertainty` and chunk ids in answer text -> prompt rules + tool docstring.
 - Rules file was re-synced from code every run, silently overriding human edits -> seeded once only; `scripts/memory_sync.py` for human push/pull.
 - Added `dev_skills/improve-agent/` (offline skill for a coding agent) + golden examples + eval script for the improve-from-feedback loop.
+- A pure-feedback chat turn ("thanks, but too long") was answered with a book search instead of an acknowledgement (prompt-only rule failed) -> small turn classifier + `submit_answer` rejects the wrong `kind`; response shapes documented in README/CLAUDE.md.
+- Heredoc edits again turned `\n` inside f-strings into real newlines and crashed the container (caught by logs after a health-wait hang) -> use the editor tool for string edits; wait loops now have a timeout.

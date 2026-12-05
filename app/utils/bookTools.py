@@ -53,6 +53,11 @@ def build_submit_answer_tool(seen: dict[str, dict], result_holder: dict, questio
         book ('' if none) -- never mention revisions, graders, earlier responses or tools.
         kind='feedback_ack': ONLY when the user's message was pure feedback/preference (no new question): `answer` is a
         short acknowledgement; chunk_ids=[] and confidence=1."""
+        turn = question_ref.get("turn")
+        if kind == "answer" and turn == "feedback_only":
+            return "REJECTED: the user message is only feedback. Use kind='feedback_ack' (acknowledge in one sentence)."
+        if kind == "feedback_ack" and turn in ("question", "both"):
+            return "REJECTED: the message contains a question. Answer it with kind='answer'."
         if kind == "feedback_ack":
             result_holder["result"] = {
                 "question": question_ref["question"], "kind": "feedback_ack", "answer": answer.strip(),

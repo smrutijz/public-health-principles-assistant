@@ -1,5 +1,6 @@
 """Manually check each endpoint returns the assignment's JSON format, and time it. Needs `docker compose up -d`.
-Run: uv run python test/test_format.py [async|sync|stream|all] ["your question"]      (default: all)"""
+Run: uv run python test/test_format.py [async|sync|stream|chat|all] ["your question"]      (default: all)
+`chat` = 3-turn conversation: answer, follow-up answer, pure feedback -> expects kinds answer, answer, feedback_ack."""
 import json, sys, time
 import httpx
 
@@ -46,7 +47,24 @@ def check(name, fn, show):
     return ok
 
 
+def run_chat():
+    tid, kinds = None, []
+    for text in [q, "And how does that relate to germs?", "Thanks, but that was too long."]:
+        r = httpx.post(f"{B}/query-sync", json={"question": text, "thread_id": tid}, timeout=300).json()
+        tid = r["thread_id"]
+        kinds.append(r["kind"])
+        has_keys = all(k in r for k in ("question", "answer", "supporting_chunks"))
+        print(f"  Q: {text}")
+        print(f"     kind={r['kind']} chunks={len(r['supporting_chunks'])} confidence={r['confidence']} required_keys={has_keys}")
+        print(f"     A: {r['answer'][:110]}")
+    return kinds == ["answer", "answer", "feedback_ack"]
+
+
 runs = {"async": run_async, "sync": run_sync, "stream": run_stream}
+if mode == "chat":
+    t = time.time(); ok = run_chat()
+    print("CHAT OK" if ok else "CHAT BAD (expected kinds: answer, answer, feedback_ack)", f"| {time.time() - t:.1f}s")
+    sys.exit(0 if ok else 1)
 names = list(runs) if mode == "all" else [mode]
 results = [check(n, runs[n], show=(mode != "all")) for n in names]
 sys.exit(0 if all(results) else 1)

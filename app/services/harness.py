@@ -24,6 +24,7 @@ from app.celery_app import celery_main
 from app.utils.bookTools import ANSWER_RUBRIC, build_book_agent
 from app.utils.groundingCheck import check_grounding
 from app.utils.llmHelper import build_embeddings, build_llm
+from app.utils.turnClassifier import classify_turn
 
 logger = logging.getLogger("harness")
 
@@ -112,6 +113,17 @@ def run_answer_pipeline(question: str | None, thread_id: str | None = None,
             question_ref.update(thread_id=thread_id, user_text=message)
             prev = _previous_questions(agent, config)
             question_ref["can_learn"] = bool(prev) or bool(feedback)    # nothing to give feedback on in a fresh thread
+            if feedback and not question:
+                turn = "feedback_only"
+            elif prev and question:
+                turn = classify_turn(llm, question, callbacks=[handler])
+            else:
+                turn = "question"
+            question_ref["turn"] = turn
+            if turn == "feedback_only":
+                message = ("[SIGNAL: this message is ONLY feedback on your previous answer -- it asks nothing new. Do NOT "
+                           "search the book. Call record_learning, then submit_answer(kind='feedback_ack') with a one-sentence "
+                           "acknowledgement.]\n" + message)
             sim = detect_repeat(prev, question)
             if sim is not None:
                 message = (f"[SIGNAL: the user has asked this (or nearly the same) question earlier in this chat "
