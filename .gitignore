@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+outputs/raw_ocr_cache.json
+*.log
+.DS_Store

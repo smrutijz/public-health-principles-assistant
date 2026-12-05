@@ -1,0 +1,25 @@
+# OCR
+azure-ai-documentintelligence>=1.0.0
+pypdf>=5.0.0
+
+# LLM / embeddings / agent harness
+openai>=1.50.0
+deepagents>=0.6.5
+langchain>=0.3.0
+langgraph>=0.2.0
+
+# Data layer
+supabase>=2.8.0
+psycopg2-binary>=2.9.9
+
+# API + app
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+
+# Observability
+langfuse>=2.50.0
+
+# Utilities
+python-dotenv>=1.0.1
+tenacity>=9.0.0
