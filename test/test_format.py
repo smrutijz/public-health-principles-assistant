@@ -1,10 +1,11 @@
 """Manually check each endpoint returns the assignment's JSON format, and time it. Needs `docker compose up -d`.
-Run: uv run python test/test_format.py [async|sync|stream|chat|all] ["your question"]      (default: all)
+Run: [API_BASE=https://your-app.azurewebsites.net] uv run python test/test_format.py [async|sync|stream|chat|all] ["your question"]      (default: all)
 `chat` = 3-turn conversation: answer, follow-up answer, pure feedback -> expects kinds answer, answer, feedback_ack."""
 import json, sys, time
 import httpx
 
-B = "http://localhost:8000/api/v1"
+import os
+B = os.getenv("API_BASE", "http://localhost:8000").rstrip("/") + "/api/v1"   # API_BASE=https://<app>.azurewebsites.net to test the deployment
 mode = sys.argv[1] if len(sys.argv) > 1 else "all"
 q = sys.argv[2] if len(sys.argv) > 2 else "What are the main ways to fight disease germs according to the book?"
 
