@@ -84,12 +84,6 @@ class MemoryBackend(BackendProtocol):
         if self.store.get(self._key(path)) is None:
             self.store.put(self._key(path), content.encode("utf-8"))
 
-    def sync(self, path: str, content: str) -> None:
-        """Code-owned file: make the stored copy match the bundled one (only writes when different)."""
-        cur = self.store.get(self._key(path))
-        if cur is None or cur.decode("utf-8", errors="replace") != content:
-            self.store.put(self._key(path), content.encode("utf-8"))
-
     def download_files(self, paths: list[str]) -> list[FileDownloadResponse]:
         """Used by deepagents' memory middleware to load AGENTS.md at the start of every run."""
         out = []

@@ -1,6 +1,6 @@
 """Streaming + feedback demo (needs `docker compose up -d`). Run: uv run python test/test_stream.py
 1 question  2 SAME question again (implicit feedback)  3 explicit feedback in chat  4 structured thumbs-down.
-Learned notes are a write-only inbox: the script prints what the agent proposed, then restores the inbox."""
+Proposed lessons stay in the Blob inbox (see scripts/show_learned_notes.py). Pass --restore to undo them afterwards."""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import httpx
@@ -38,9 +38,12 @@ try:
     print("4) thumbs-down"); ask(feedback={"rating": "down", "comment": "Cited the wrong chapter"}, thread_id=tid)
     print("\n--- review inbox ---"); print((store.get(LEARNED_KEY) or b"(empty)").decode("utf-8"))
 finally:
-    if original is None:
-        try: store.c.delete_blob(LEARNED_KEY)
-        except Exception: pass
+    if "--restore" in sys.argv:
+        if original is None:
+            try: store.c.delete_blob(LEARNED_KEY)
+            except Exception: pass
+        else:
+            store.put(LEARNED_KEY, original)
+        print("inbox restored")
     else:
-        store.put(LEARNED_KEY, original)
-    print("inbox restored")
+        print("inbox kept in Blob -> uv run python scripts/show_learned_notes.py [--clear]")

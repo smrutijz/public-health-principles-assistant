@@ -37,15 +37,27 @@ API (each has sync + async/Celery): `POST /api/v1/ingest-sync|ingest`, `POST /ap
      "The book does not cover this question." (verified: an off-topic question no longer leaks outside knowledge).
    - **Skills** (`app/agent_files/skills/`, read-only, loaded once): `book-qa`, `multi-part-reasoning` (decompose, delegate
      to the `evidence-researcher` subagent, synthesize - for question 3).
-   - **Memory** (Azure Blob `memories/`): `AGENTS.md` = standing rules, synced from `app/agent_files/memory_seed/` and
-     read-only to the agent; `learned_notes.md` = the agent's own notes, read/write/rewrite. Memory is written ONLY from
-     user feedback in chat (a correction, a preference, thumbs up/down + comment, "remember ...") -- not from ordinary
-     questions. A pure-feedback turn ends with `submit_answer(kind="feedback_ack")`; the next answers follow the notes
-     (verified: "keep answers to two sentences" was saved and then applied). Optional request field
-     `feedback: {rating, comment}`.
+   - **Memory** (Azure Blob). `memories/AGENTS.md` = the standing rules; it is created from the bundled seed
+     (`app/agent_files/memory_seed/AGENTS.md`) **once, at first deployment**, after which the Blob copy is the live one
+     (read-only to the agent; changed only by a human via `scripts/memory_sync.py pull|push|reset`). The agent can only
+     *propose* lessons with `record_learning`, which appends to a **write-only review inbox**
+     (`learned/learned_notes.md`): no filesystem path to it, never read back, never in a prompt -> no prompt-injection path.
    - **Checkpointing** - Postgres checkpointer (in-memory fallback); same `thread_id` = multi-turn chat (verified).
    - **RubricMiddleware** - a grader can send the agent back to revise (grounded, complete, concise).
-5. **Prompt** - system prompt + AGENTS.md memory + skills; the model only sees book text via tool results.
+5. **Learning from feedback** (human-in-the-loop). Lessons are proposed only on a user feedback signal, never on a
+   chat's first message:
+   - **Explicit feedback:** the user says so - a correction ("wrong chapter"), a preference ("shorter"), "remember ...",
+     or thumbs up/down + comment through the optional `feedback: {rating, comment}` field.
+   - **Implicit feedback:** the user asks the same question again, rephrases it, or asks for clarification - the earlier
+     answer probably fell short. Repeats are detected in code (embedding similarity >= 0.88 against earlier questions in
+     the thread -> a `[SIGNAL]` hint); clarification requests are judged by the model.
+   Each inbox entry records the trigger (explicit/implicit), thread, the user's words and a one-sentence lesson.
+   A human reviews them (`scripts/show_learned_notes.py`) and merges good ones into the live `AGENTS.md`.
+   **Offline improvement skill:** `dev_skills/improve-agent/SKILL.md` lets any coding agent (Claude Code, Copilot, ...)
+   run that review: cluster the lessons, propose minimal edits to AGENTS.md / runtime skills, and re-score against
+   approved past-good examples (`eval/golden_examples.json`, `scripts/eval_golden.py`) before the human pushes the change.
+   It is not part of the app image and never runs inside the chatbot.
+6. **Prompt** - system prompt + AGENTS.md memory + skills; the model only sees book text via tool results.
 
 ## Confidence and uncertainty (bonus)
 `confidence = model_confidence x faithfulness`. Faithfulness comes from an independent LLM-as-judge pass
@@ -70,5 +82,5 @@ alerts on faithfulness < 0.5 and "does not cover" rate.
   (sometimes the subagent is used, sometimes two searches); `gpt-5.4-mini` was clearly better than `gpt-4o-mini`
   (the latter produced muddled Q3 answers and 1.0 confidence).
 - The agent sometimes finishes without `submit_answer`; the harness nudges it up to twice.
-- Writable `learned_notes.md` is a prompt-injection risk (accepted for now; the rules file is protected); no auth or rate limiting yet.
+- Learning loop is human-in-the-loop: lessons only take effect after manual review; implicit-feedback detection only catches near-identical repeats (clarification requests rely on the model); no auth or rate limiting yet.
 - Model confidence is still optimistic; the faithfulness factor pulls it down but run-to-run variance exists.

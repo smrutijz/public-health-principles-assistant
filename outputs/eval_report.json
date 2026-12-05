@@ -1,0 +1,30 @@
+[
+  {
+    "id": "q1",
+    "pass": true,
+    "why": "missing=[] cites=3 faithfulness=1.0",
+    "answer": "The book says there are three principal ways to fight disease germs: keep our bodies so well and strong that germs cannot live in them, keep germs out of our bodies, and prevent germs from accumulating in the world by killing as many of them as possible. It also stresses pure air, cleanliness, and protecting food and drink from germs.",
+    "confidence": 0.97
+  },
+  {
+    "id": "q2",
+    "pass": true,
+    "why": "missing=[] cites=4 faithfulness=1.0",
+    "answer": "The book says pure air is essential because the body’s cells need oxygen, which air supplies through the lungs and blood. It says impure air, with too little oxygen and too much carbon dioxid, makes people drowsy, harms the cells, and can destroy health. It also warns that crowded or badly ventilated rooms let in more foul air and germs, so fresh air and ventilation are needed day and night.",
+    "confidence": 0.97
+  },
+  {
+    "id": "q3",
+    "pass": true,
+    "why": "missing=[] cites=5 faithfulness=0.67",
+    "answer": "The book says disease germs attack us by getting inside our bodies, so stopping them from entering is one line of defense. It also says germs are more abundant in dirty places and that keeping the air pure and places clean helps prevent them from spreading and accumulating. Together, these measures work better because one keeps germs from reaching us while the other reduces the number present around us, so there are fewer chances for disease to begin and grow.",
+    "confidence": 0.64
+  },
+  {
+    "id": "ood",
+    "pass": true,
+    "why": "must refuse with no citations",
+    "answer": "The book does not cover this question.",
+    "confidence": 0.0
+  }
+]

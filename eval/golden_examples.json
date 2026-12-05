@@ -1,0 +1,14 @@
+[
+  {"id": "q1", "approved": true,
+   "question": "What are the main ways to fight disease germs according to the book?",
+   "must_mention_any_of": [["strong", "healthy", "well"], ["out of", "enter", "keep germs"], ["accumul", "kill", "destroy"]],
+   "note": "Assignment example: keep the body strong, prevent germs entering, prevent germs accumulating in the environment."},
+  {"id": "q2", "approved": true,
+   "question": "How does the book describe the importance of pure air and its effect on health?",
+   "must_mention_any_of": [["oxygen"], ["carbon dioxid", "stale", "foul", "impure"], ["ventilat", "fresh air", "windows"]]},
+  {"id": "q3", "approved": true,
+   "question": "Based on the principles described in the book, explain why preventing germs from entering the body and maintaining a clean environment together are more effective than either measure alone in reducing disease.",
+   "must_mention_any_of": [["enter", "keep germs out"], ["clean", "dirt", "accumul", "environment"], ["together", "both", "combined"]]},
+  {"id": "ood", "approved": true, "expect_refusal": true,
+   "question": "Who won the 1998 football world cup?"}
+]

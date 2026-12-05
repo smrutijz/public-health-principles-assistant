@@ -31,5 +31,8 @@ grounding judge, skills/memory files, test scripts, README.
 - Model confidence was ~1.0 regardless -> added independent faithfulness judge.
 - Langfuse's old `/api/public/traces` endpoint returns 410 -> verification uses `/api/public/v2/observations`.
 - Windows default encoding broke `answers.json` writing -> explicit UTF-8.
-- Agent edited the wrong memory section despite the prompt -> split into read-only `AGENTS.md` + writable `learned_notes.md` with a deny permission (structural fix, not prompt-only).
+- Agent edited the wrong memory section despite the prompt -> split into read-only `AGENTS.md` + a write-only learning inbox (`record_learning`), reviewed by a human (the user's design: removes the prompt-injection path).
+- Agent recorded a 'lesson' on a chat's very first message despite the policy -> deterministic gate (no learning without prior turns/feedback).
 - Answers leaked internal wording in `uncertainty` and chunk ids in answer text -> prompt rules + tool docstring.
+- Rules file was re-synced from code every run, silently overriding human edits -> seeded once only; `scripts/memory_sync.py` for human push/pull.
+- Added `dev_skills/improve-agent/` (offline skill for a coding agent) + golden examples + eval script for the improve-from-feedback loop.

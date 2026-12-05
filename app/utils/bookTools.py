@@ -122,12 +122,13 @@ def build_book_agent(*, llm: Any, checkpointer: Any) -> tuple[Any, dict, dict, d
     search_book = build_search_book_tool(seen)
     submit_answer = build_submit_answer_tool(seen, result_holder, question_ref)
 
-    # /memories/ -> Blob, READ-ONLY rules (AGENTS.md, synced from the bundled seed; only a human changes it).
+    # /memories/ -> Blob, READ-ONLY rules (AGENTS.md: created from the bundled seed ONLY if missing -- first deployment;
+    #   after that the Blob copy is the live one and only a human changes it, see scripts/memory_sync.py).
     # learned/learned_notes.md -> Blob, WRITE-ONLY for the agent via record_learning (never readable, never loaded).
     # /skills/   -> bundled files on disk, read-only, loaded once by the skills middleware.
     store = get_store()
     memory = MemoryBackend(store, prefix="memories")
-    memory.sync("/AGENTS.md", (AGENT_FILES / "memory_seed" / "AGENTS.md").read_text(encoding="utf-8"))
+    memory.seed("/AGENTS.md", (AGENT_FILES / "memory_seed" / "AGENTS.md").read_text(encoding="utf-8"))   # ONCE: first deployment only
     record_learning = build_record_learning_tool(store, result_holder, question_ref)
     backend = CompositeBackend(
         default=StateBackend(),
