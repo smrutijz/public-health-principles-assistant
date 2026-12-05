@@ -1,0 +1,6 @@
+# Dev UI image for docker compose: same nginx + API proxy as Dockerfile.ui, but index.html is NOT baked in:
+# compose bind-mounts ./ui/index.html, so editing it shows up on browser refresh (no rebuild).
+FROM nginx:alpine
+COPY ui/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY ui/15-api-base.envsh /docker-entrypoint.d/15-api-base.envsh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/15-api-base.envsh && chmod +x /docker-entrypoint.d/15-api-base.envsh

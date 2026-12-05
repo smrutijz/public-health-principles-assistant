@@ -52,6 +52,21 @@ services:
       redis:
         condition: service_healthy
 
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui.dev
+    restart: unless-stopped
+    environment:
+      API_BASE: http://api:8000       # the nginx in this container proxies /api/ here
+    volumes:
+      - ./ui/index.html:/usr/share/nginx/html/index.html:ro      # edit + refresh, no rebuild
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   redis_data:
   uploads:
