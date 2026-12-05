@@ -9,8 +9,7 @@ import time
 import httpx
 
 BASE = "http://localhost:8000/api/v1"
-DEFAULT = ("C:/Users/smrut/Downloads/MR_Assignment_Principal_DS_v2/"
-           "MR_Assignment_Principal_DS_v2/Principles of Public Health.pdf")
+DEFAULT = "data/Principles of Public Health.pdf"
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 
 with open(path, "rb") as f:
