@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 930" width="1500" height="930" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475467"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="930" fill="#ffffff"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#1b1f24">Public Health Principles Assistant - architecture</text>
+  <text x="40" y="74" font-size="14" fill="#667085">Scanned book -> OCR -> chunks + embeddings -> deepagents RAG -> FastAPI (sync / async / stream) -> chat UI</text>
+
+  <!-- User -->
+  <rect x="40" y="320" width="190" height="100" rx="14" fill="#f2f4f7" stroke="#98a2b3" stroke-width="2"/>
+  <text x="135" y="360" font-size="17" font-weight="700" text-anchor="middle" fill="#1b1f24">User</text>
+  <text x="135" y="384" font-size="13" text-anchor="middle" fill="#475467">browser</text>
+  <text x="135" y="403" font-size="13" text-anchor="middle" fill="#475467">session id = thread id</text>
+
+  <!-- UI app service -->
+  <rect x="290" y="290" width="270" height="160" rx="14" fill="#e8f1fd" stroke="#2e7cf6" stroke-width="2"/>
+  <text x="425" y="320" font-size="15" font-weight="700" text-anchor="middle" fill="#0b4fb3">Azure App Service (UI)</text>
+  <text x="425" y="348" font-size="13" text-anchor="middle" fill="#1b1f24">nginx + static chat page</text>
+  <text x="425" y="370" font-size="13" text-anchor="middle" fill="#1b1f24">stream toggle - citations - feedback</text>
+  <text x="425" y="392" font-size="13" text-anchor="middle" fill="#1b1f24">proxies /api/ to the API (no CORS)</text>
+  <text x="425" y="418" font-size="12" text-anchor="middle" fill="#475467">image: public-health-principles-assistant-ui</text>
+
+  <!-- API app service -->
+  <rect x="640" y="110" width="360" height="690" rx="14" fill="#eefaf3" stroke="#12a150" stroke-width="2"/>
+  <text x="820" y="138" font-size="15" font-weight="700" text-anchor="middle" fill="#05603a">Azure App Service (API) - one container (start.sh)</text>
+
+  <rect x="660" y="156" width="320" height="90" rx="10" fill="#ffffff" stroke="#12a150"/>
+  <text x="820" y="182" font-size="14" font-weight="700" text-anchor="middle" fill="#1b1f24">FastAPI  /api/v1</text>
+  <text x="820" y="204" font-size="12" text-anchor="middle" fill="#475467">query-sync - query-stream (SSE) - query (async)</text>
+  <text x="820" y="224" font-size="12" text-anchor="middle" fill="#475467">thread - ingest - documents - status - cancel</text>
+
+  <rect x="660" y="262" width="320" height="56" rx="10" fill="#ffffff" stroke="#12a150"/>
+  <text x="820" y="286" font-size="14" font-weight="700" text-anchor="middle" fill="#1b1f24">Celery worker</text>
+  <text x="820" y="306" font-size="12" text-anchor="middle" fill="#475467">async answers and ingest jobs</text>
+
+  <rect x="660" y="334" width="320" height="270" rx="10" fill="#ffffff" stroke="#12a150"/>
+  <text x="820" y="360" font-size="14" font-weight="700" text-anchor="middle" fill="#1b1f24">deepagents agent  (gpt-5.4-mini)</text>
+  <text x="680" y="394" font-size="12.5" fill="#1b1f24">Tools: search_book - submit_answer - record_learning</text>
+  <text x="680" y="424" font-size="12.5" fill="#1b1f24">Skills: book-qa - multi-part-reasoning (read-only)</text>
+  <text x="680" y="454" font-size="12.5" fill="#1b1f24">Subagent: evidence-researcher</text>
+  <text x="680" y="484" font-size="12.5" fill="#1b1f24">RubricMiddleware (grader, max 2 revisions)</text>
+  <text x="680" y="514" font-size="12.5" fill="#1b1f24">Memory: AGENTS.md (read-only for the agent)</text>
+  <text x="680" y="544" font-size="12.5" fill="#1b1f24">Checkpointer: thread_id = one chat session</text>
+  <text x="680" y="574" font-size="12.5" fill="#1b1f24">Answers only from cited chunks</text>
+
+  <rect x="660" y="620" width="320" height="64" rx="10" fill="#ffffff" stroke="#12a150"/>
+  <text x="820" y="646" font-size="14" font-weight="700" text-anchor="middle" fill="#1b1f24">Quality checks</text>
+  <text x="820" y="668" font-size="12" text-anchor="middle" fill="#475467">turn classifier - grounding judge -> confidence</text>
+
+  <rect x="660" y="700" width="320" height="82" rx="10" fill="#fff4e5" stroke="#f79009"/>
+  <text x="820" y="726" font-size="14" font-weight="700" text-anchor="middle" fill="#93370d">Redis (sidecar container)</text>
+  <text x="820" y="748" font-size="12" text-anchor="middle" fill="#475467">Celery broker + results, cancel flag</text>
+  <text x="820" y="768" font-size="12" text-anchor="middle" fill="#475467">image: redis:7 (Docker Hub)</text>
+
+  <!-- External services -->
+  <rect x="1100" y="130" width="360" height="100" rx="12" fill="#f4ebff" stroke="#7a5af8" stroke-width="2"/>
+  <text x="1280" y="162" font-size="15" font-weight="700" text-anchor="middle" fill="#4a1fb8">OpenAI</text>
+  <text x="1280" y="188" font-size="12.5" text-anchor="middle" fill="#1b1f24">gpt-5.4-mini (chat, judge, classifier)</text>
+  <text x="1280" y="208" font-size="12.5" text-anchor="middle" fill="#1b1f24">text-embedding-3-small (1536-d)</text>
+
+  <rect x="1100" y="270" width="360" height="120" rx="12" fill="#e7f6f2" stroke="#0e9384" stroke-width="2"/>
+  <text x="1280" y="302" font-size="15" font-weight="700" text-anchor="middle" fill="#0b6b5d">PostgreSQL (Supabase)</text>
+  <text x="1280" y="328" font-size="12.5" text-anchor="middle" fill="#1b1f24">pgvector HNSW + tsvector (GIN)</text>
+  <text x="1280" y="348" font-size="12.5" text-anchor="middle" fill="#1b1f24">hybrid search: Reciprocal Rank Fusion</text>
+  <text x="1280" y="368" font-size="12.5" text-anchor="middle" fill="#1b1f24">LangGraph checkpoints (chat threads)</text>
+
+  <rect x="1100" y="430" width="360" height="120" rx="12" fill="#e8f1fd" stroke="#2e7cf6" stroke-width="2"/>
+  <text x="1280" y="462" font-size="15" font-weight="700" text-anchor="middle" fill="#0b4fb3">Azure Blob Storage</text>
+  <text x="1280" y="488" font-size="12.5" text-anchor="middle" fill="#1b1f24">OCR cache (per 2-page batch)</text>
+  <text x="1280" y="508" font-size="12.5" text-anchor="middle" fill="#1b1f24">memories/AGENTS.md (human-edited rules)</text>
+  <text x="1280" y="528" font-size="12.5" text-anchor="middle" fill="#1b1f24">learned/learned_notes.md (write-only inbox)</text>
+
+  <rect x="1100" y="590" width="360" height="80" rx="12" fill="#e8f1fd" stroke="#2e7cf6" stroke-width="2"/>
+  <text x="1280" y="622" font-size="15" font-weight="700" text-anchor="middle" fill="#0b4fb3">Azure Document Intelligence</text>
+  <text x="1280" y="646" font-size="12.5" text-anchor="middle" fill="#1b1f24">prebuilt-layout OCR (ingest only)</text>
+
+  <rect x="1100" y="710" width="360" height="80" rx="12" fill="#fff4e5" stroke="#f79009" stroke-width="2"/>
+  <text x="1280" y="742" font-size="15" font-weight="700" text-anchor="middle" fill="#93370d">Langfuse</text>
+  <text x="1280" y="766" font-size="12.5" text-anchor="middle" fill="#1b1f24">traces: LLM + tool calls, session = thread id</text>
+
+  <!-- Request path arrows -->
+  <line x1="230" y1="370" x2="288" y2="370" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="259" y="360" font-size="11" text-anchor="middle" fill="#475467">HTTPS</text>
+  <line x1="560" y1="370" x2="638" y2="370" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="599" y="360" font-size="11" text-anchor="middle" fill="#475467">/api/</text>
+
+  <!-- API to services -->
+  <line x1="1000" y1="180" x2="1098" y2="180" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1049" y="170" font-size="11" text-anchor="middle" fill="#475467">LLM, embed</text>
+  <line x1="1000" y1="330" x2="1098" y2="330" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1049" y="320" font-size="11" text-anchor="middle" fill="#475467">search</text>
+  <line x1="1000" y1="490" x2="1098" y2="490" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1049" y="480" font-size="11" text-anchor="middle" fill="#475467">rules, notes</text>
+  <line x1="1000" y1="630" x2="1098" y2="630" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1049" y="620" font-size="11" text-anchor="middle" fill="#475467">OCR</text>
+  <line x1="1000" y1="750" x2="1098" y2="750" stroke="#475467" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="1049" y="740" font-size="11" text-anchor="middle" fill="#475467">traces</text>
+
+  <!-- Human review -->
+  <rect x="40" y="500" width="210" height="130" rx="14" fill="#fff" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="145" y="528" font-size="14" font-weight="700" text-anchor="middle" fill="#1b1f24">Human review (offline)</text>
+  <text x="145" y="552" font-size="12" text-anchor="middle" fill="#475467">read learned_notes.md,</text>
+  <text x="145" y="570" font-size="12" text-anchor="middle" fill="#475467">edit AGENTS.md in Blob</text>
+  <text x="145" y="588" font-size="12" text-anchor="middle" fill="#475467">(memory_sync.py), optional</text>
+  <text x="145" y="606" font-size="12" text-anchor="middle" fill="#475467">improve-agent skill</text>
+
+  <!-- CI/CD: GitHub Actions -> Docker Hub -> App Services -->
+  <text x="40" y="818" font-size="13" font-weight="700" fill="#475467">Deployment</text>
+  <rect x="40" y="830" width="170" height="64" rx="10" fill="#f2f4f7" stroke="#98a2b3" stroke-width="2"/>
+  <text x="125" y="858" font-size="13" font-weight="700" text-anchor="middle" fill="#1b1f24">GitHub Actions</text>
+  <text x="125" y="878" font-size="11" text-anchor="middle" fill="#475467">build API + UI images on push</text>
+  <rect x="345" y="830" width="160" height="64" rx="10" fill="#e8f1fd" stroke="#2e7cf6" stroke-width="2"/>
+  <text x="425" y="858" font-size="13" font-weight="700" text-anchor="middle" fill="#0b4fb3">Docker Hub</text>
+  <text x="425" y="878" font-size="11" text-anchor="middle" fill="#475467">smrutijz/... (API, UI)</text>
+  <line x1="210" y1="862" x2="343" y2="862" stroke="#475467" stroke-width="2" marker-end="url(#a)"/>
+  <text x="277" y="852" font-size="11" text-anchor="middle" fill="#475467">push</text>
+  <line x1="425" y1="828" x2="425" y2="452" stroke="#475467" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="433" y="640" font-size="11" fill="#475467">pull UI image</text>
+  <path d="M505 862 H820 V802" fill="none" stroke="#475467" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="580" y="852" font-size="11" fill="#475467">pull API image (+ Redis sidecar)</text>
+
+  <text x="1460" y="900" font-size="12" text-anchor="end" fill="#98a2b3">Smruti (Sam) Satpathy - smrutijz@hotmail.com</text>
+</svg>

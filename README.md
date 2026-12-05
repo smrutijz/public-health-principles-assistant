@@ -17,6 +17,11 @@ Sample output for the three assignment questions: `outputs/answers.json`.
 Docker Hub: [API](https://hub.docker.com/r/smrutijz/public-health-principles-assistant),
 [UI](https://hub.docker.com/r/smrutijz/public-health-principles-assistant-ui)
 
+## Architecture
+![Architecture](docs/architecture.png)
+
+Source: `docs/architecture.svg` (editable; re-export to PNG with a browser screenshot).
+
 ## Run locally
 ```
 uv sync
